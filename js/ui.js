@@ -21,8 +21,14 @@
    emptyState({ icon, title, text, action }) -> .empty element (action = optional element)
    studyHead({ mode, title, back, exitLabel }) -> { el, set(done, total) }   header of the study modes: 44px close link to back
        (aria-label exitLabel), h1 = mode name + set title (one truncated line), counter "7 / 24", thin progressbar under it.
-       set() updates counter, bar width and aria values. Styles: .study-head in css/app.css
-   go(hash)                                                     location.hash = hash */
+       set() updates counter, bar width and aria values. Counter and bar stay hidden until set(done, total) is called;
+       set() with no total hides them again (screens without a count). Styles: .study-head in css/app.css
+   choice({ key, text, lang, onclick }) -> button.choice > .choice-key (aria-hidden) + .choice-text (lang)   answer button of the
+       study modes; onclick does nothing once the button has a state. Styles: .choice in css/app.css
+   choiceState(btn, state) -> btn   state "right" (picked, correct) | "answer" (correct, not picked) | "wrong" (picked, false)
+       | "dim" (not concerned) | null (back to normal). Sets data-state and aria-disabled (focus kept), adds the .choice-mark
+       sticker: check + "Bonne réponse" (right, answer), cross + "Ta réponse" + hidden ", fausse" (wrong)
+   go(hash)                                                    location.hash = hash */
 (function () {
   function h(tag, props, ...children) {
     const el = document.createElement(tag);
@@ -281,13 +287,15 @@
 
   // Shared by the study modes. The counter is hidden from screen readers: the progressbar says the same ("7 sur 24").
   function studyHead({ mode, title, back, exitLabel = "Quitter" } = {}) {
-    const count = h("span", { class: "study-count", "aria-hidden": "true" }), fill = h("span", { class: "study-bar-fill" });
-    const bar = h("div", { class: "study-bar", role: "progressbar", "aria-label": "Avancement", "aria-valuemin": 0 }, fill);
+    const count = h("span", { class: "study-count", "aria-hidden": "true", hidden: true }), fill = h("span", { class: "study-bar-fill" });
+    const bar = h("div", { class: "study-bar", role: "progressbar", "aria-label": "Avancement", "aria-valuemin": 0, hidden: true }, fill);
     const el = h("header", { class: "study-head" },
       h("a", { class: "btn btn--ghost btn--icon", href: back, "aria-label": exitLabel, title: exitLabel }, icon("close")),
       h("div", { class: "study-text" }, h("h1", { class: "study-title", text: mode }), title && h("p", { class: "study-sub", text: title })),
       count, bar);
     function set(done, total) {
+      count.hidden = bar.hidden = total == null;
+      if (total == null) return;
       count.textContent = done + " / " + total;
       fill.style.width = (total ? (100 * done) / total : 0) + "%";
       bar.setAttribute("aria-valuemax", total);
@@ -295,6 +303,24 @@
       bar.setAttribute("aria-valuetext", done + " sur " + total);
     }
     return { el, set };
+  }
+
+  // Answer button shared by the study modes (Apprendre, Le bon mot, Articles).
+  function choice({ key, text, lang, onclick } = {}) {
+    const btn = h("button", { type: "button", class: "choice", onclick: e => { if (!btn.dataset.state && onclick) onclick(e); } },
+      key != null && h("span", { class: "choice-key", "aria-hidden": "true", text: key }),
+      h("span", { class: "choice-text", lang, text }));
+    return btn;
+  }
+  const MARKS = { right: ["check", "Bonne réponse"], answer: ["check", "Bonne réponse"], wrong: ["cross", "Ta réponse", ", fausse"] };
+  function choiceState(btn, state) {
+    const old = btn.querySelector(".choice-mark"), m = MARKS[state];
+    if (old) old.remove();
+    if (!state) { delete btn.dataset.state; btn.removeAttribute("aria-disabled"); return btn; }
+    btn.dataset.state = state;
+    btn.setAttribute("aria-disabled", "true"); // not disabled: keeps keyboard focus
+    if (m) btn.append(h("span", { class: "choice-mark" }, icon(m[0]), m[1], m[2] && h("span", { class: "sr-only", text: m[2] })));
+    return btn;
   }
 
   const spinner = label => h("span", label ? { class: "spinner", role: "status", "aria-label": label } : { class: "spinner", "aria-hidden": "true" });
@@ -323,5 +349,5 @@
   // Short facts side by side, each in its own pill: no separator sign between them.
   const tags = (items, cls) => h("p", { class: "tags" + (cls ? " " + cls : "") }, items.filter(Boolean).map(t => h("span", { class: "badge", text: t })));
 
-  EMF.ui = { h, icon, toast, confirm, prompt, labelDialog, menu, spinner, busy, progressBar, emptyState, studyHead, tags, commas, go: hash => { location.hash = hash; } };
+  EMF.ui = { h, icon, toast, confirm, prompt, labelDialog, menu, spinner, busy, progressBar, emptyState, studyHead, choice, choiceState, tags, commas, go: hash => { location.hash = hash; } };
 })();

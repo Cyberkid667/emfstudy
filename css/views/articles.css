@@ -1,31 +1,37 @@
-/* "Quel article ?" page. Loaded on every page, so selectors are prefixed art-. */
-.art-panel { display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); min-width: 0; text-align: center; }
-.art-score { display: flex; justify-content: space-between; width: 100%; color: var(--text-soft); font-size: var(--fs-sm); font-weight: 800; }
-.art-word { margin-top: var(--sp-4); font-size: clamp(2.25rem, 1.4rem + 4.5vw, 4rem); font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+/* "Quel article ?" page. Header = .study-head, answer buttons = .choice (css/app.css). Loaded on every page, so selectors are prefixed art-. */
+.page.articles-page { padding-top: var(--sp-4); }
+.art-panel { display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); min-width: 0; margin-top: var(--sp-4); text-align: center; }
+.art-score { display: flex; justify-content: space-between; width: 100%; color: var(--text-soft); font-size: var(--fs-sm); font-weight: 700; }
+.art-word { margin-top: var(--sp-3); font-size: min(clamp(1.75rem, 1rem + 4vw, 3.5rem), max(1.125rem, (100vw - 64px) * 1.55 / var(--n, 8))); font-weight: 800; line-height: 1.15; hyphens: auto; overflow-wrap: anywhere; text-wrap: balance; }
 .art-def { font-size: var(--fs-lg); overflow-wrap: anywhere; }
-.art-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-3); width: 100%; margin-top: var(--sp-4); }
-.art-fb { min-height: 1.5em; }
 
-.art-btn {
-  --art: var(--text); --art-fill: var(--success);
-  position: relative; flex: 1 1 120px; max-width: 220px; min-height: 72px; padding: 0 var(--sp-4);
-  border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--surface); color: var(--art);
-  box-shadow: var(--shadow-1); font-size: var(--fs-xl); font-weight: 800; cursor: pointer;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
+/* One row, 2 or 3 equal buttons. The top margin leaves room for the sticker of .choice-mark. */
+.art-btns { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--sp-3); width: 100%; max-width: 640px; margin-top: var(--sp-4); }
+.art-btn { flex-direction: column; justify-content: center; min-height: 72px; padding: var(--sp-2); text-align: center; font-size: var(--fs-xl); font-weight: 800; }
+.art-btn .choice-text { flex: none; }
+.art-btn:not([data-state]) { color: var(--art, var(--text)); }
+.art-btn[data-art="der"] { --art: var(--art-der); }
+.art-btn[data-art="die"] { --art: var(--art-die); }
+.art-btn[data-art="das"] { --art: var(--art-das); }
+@media (hover: hover) { .art-btn:not([data-state]):hover { border-color: var(--art, var(--primary)); } }
+.art-btn .choice-key { position: absolute; top: 6px; left: 6px; width: 24px; height: 24px; font-size: var(--fs-xs); }
+@media (pointer: coarse) { .art-btn .choice-key { display: none; } }
+/* The button is narrow: the sticker keeps only its tick or cross (the text stays for screen readers, the line below says it too). */
+.art-btn .choice-mark { right: 8px; gap: 0; padding: 2px; font-size: 0; }
+.art-btn .choice-mark .icon { width: 18px; height: 18px; }
+
+/* Message and "Suivant": fixed height, so nothing jumps between the answer and the next noun. */
+.art-zone { display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); width: 100%; margin-top: var(--sp-2); }
+.art-fb { display: flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: 2.8em; font-size: var(--fs-lg); font-weight: 800; line-height: 1.4; overflow-wrap: anywhere; }
+.art-fb .icon { flex: none; width: 1.2em; height: 1.2em; stroke-width: 3; }
+.art-fb[data-kind="right"] { color: var(--success-text); }
+.art-fb[data-kind="wrong"] { color: var(--danger-text); }
+.art-next { min-width: 220px; visibility: hidden; }
+.art-next.is-on { visibility: visible; }
+
+@media (max-width: 520px) {
+  .art-panel { padding: var(--sp-4) var(--sp-3); gap: var(--sp-2); }
+  .art-btns { gap: var(--sp-2); }
+  .art-next { width: 100%; }
+  .page.articles-page { padding-bottom: calc(var(--sp-5) + env(safe-area-inset-bottom, 0px)); }
 }
-.art-btn[data-art="der"] { --art: var(--art-der); --art-fill: var(--primary); }
-.art-btn[data-art="die"] { --art: var(--art-die); --art-fill: var(--danger); }
-.art-btn[data-art="das"] { --art: var(--art-das); --art-fill: var(--success); }
-@media (hover: hover) { .art-btn:not([aria-disabled]):hover { border-color: var(--art); } }
-.art-btn { -webkit-tap-highlight-color: transparent; }
-.art-btn:not([aria-disabled]):active { transform: scale(0.98); box-shadow: none; }
-.art-btn[aria-disabled] { cursor: default; }
-.art-btn .kbd { position: absolute; top: 6px; left: 8px; color: var(--text); }
-.art-btn[data-state="right"] { border-color: var(--art-fill); background: var(--art-fill); color: var(--on-primary); }
-.art-btn[data-state="wrong"] { border-color: var(--danger); background: var(--danger-soft); color: var(--danger-text); }
-@media (pointer: coarse) { .art-btn .kbd { display: none; } }
-@media (prefers-reduced-motion: no-preference) {
-  .art-btn[data-state="wrong"] { animation: art-shake 0.35s ease; }
-  .art-btn[data-state="right"] { animation: pop 0.25s var(--ease); }
-}
-@keyframes art-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }

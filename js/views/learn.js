@@ -44,29 +44,21 @@
 
     let alive = true, timer = null, round = 0, queue = [], roundIds = [], results = new Map(), q = null;
     const live = h("p", { class: "sr-only", "aria-live": "polite" });
+    // Header counter and bar = the current round; the thin 3-colour bar under it = the whole set, with a short line of text.
+    const head = ui.studyHead({ mode: "Apprendre", title: set.title, back, exitLabel: "Quitter et revenir au jeu" });
     const bar = h("div", { class: "learn-bar" });
-    const roundBadge = h("span", { class: "badge badge--primary learn-round", hidden: true });
     const stage = h("div", { class: "learn-stage" });
 
-    root.append(h("div", { class: "page page--study learn" },
-      h("div", { class: "learn-top" },
-        h("a", { class: "btn btn--icon learn-close", href: back, "aria-label": "Quitter et revenir au jeu", title: "Quitter" }, ui.icon("close")),
-        h("div", { class: "learn-top-text" },
-          h("p", { class: "learn-kicker" }, ui.icon("learn"), "Apprendre"),
-          h("h1", { class: "learn-title truncate", text: set.title, title: set.title })),
-        roundBadge),
-      bar, stage, live));
+    root.append(h("div", { class: "page page--study learn" }, head.el, bar, stage, live));
 
+    // Short visible line under the bar, so its colours are never the only explanation (the bar's aria-label says it already).
     function refreshBar() {
       const p = store.progress(setId);
-      bar.replaceChildren(
-        ui.progressBar(p),
-        h("div", { class: "legend" },
-          h("span", { class: "legend-item" }, h("span", { class: "dot dot--2" }), plural(p.mastered, "maîtrisée")),
-          h("span", { class: "legend-item" }, h("span", { class: "dot dot--1" }), p.learning + " en cours"),
-          h("span", { class: "legend-item" }, h("span", { class: "dot dot--0" }), plural(p.fresh, "nouvelle"))));
-      bar.firstChild.classList.add("progress--lg");
+      bar.classList.toggle("learn-bar--empty", !(p.mastered + p.learning));
+      bar.replaceChildren(ui.progressBar(p), h("p", { class: "learn-bar-text", "aria-hidden": "true", text: "Tout le jeu\u00a0: " + plural(p.mastered, "maîtrisée") + ", " + p.learning + " en cours" }));
     }
+    // Hides the round counter and the set bar (screens without a question).
+    function hideBars() { head.set(); bar.hidden = true; }
 
     function show(el, focusEl) {
       clearTimeout(timer);
@@ -83,8 +75,7 @@
       round++;
       roundIds = queue.slice();
       results = new Map(); // cardId -> true when right at the first try in this round
-      roundBadge.textContent = "Manche " + round;
-      roundBadge.hidden = false;
+      head.el.querySelector(".study-bar").setAttribute("aria-label", "Manche " + round + ", cartes réussies");
       next();
     }
 
@@ -98,26 +89,24 @@
 
     function ask(card, cards) {
       const cur = { card, choices: buildChoices(card, cards), answered: false };
-      cur.btns = cur.choices.map((c, i) => h("button", { type: "button", class: "learn-choice", onclick: () => answer(cur, i) },
-        h("span", { class: "learn-key", "aria-hidden": "true", text: i + 1 }),
-        h("span", { class: "learn-choice-text", text: c.text })));
+      cur.btns = cur.choices.map((c, i) => ui.choice({ key: i + 1, text: c.text, onclick: () => answer(cur, i) }));
       cur.feedback = h("div", { class: "learn-feedback", hidden: true });
       q = cur;
 
-      const done = roundIds.length - new Set(queue.concat(card.id)).size;
+      head.set(roundIds.length - new Set(queue.concat(card.id)).size, roundIds.length);
+      bar.hidden = false;
       const card$ = h("div", { class: "panel panel--pop learn-card", tabindex: "-1", "aria-labelledby": "learn-term" },
         h("div", { class: "learn-card-meta" },
           h("span", { class: "learn-label", text: "Terme" }),
           results.has(card.id) && h("span", { class: "badge badge--accent" }, ui.icon("reset"), "On réessaie"),
-          h("span", { class: "learn-count" }, ui.icon("check"), done + " / " + roundIds.length,
-            h("span", { class: "sr-only", text: " réussies dans cette manche" }))),
+          h("span", { class: "learn-round", text: "Manche " + round })),
         h("p", { class: "learn-term", id: "learn-term", text: card.term }));
 
       show(h("section", { class: "learn-q", "aria-label": "Question" },
         card$,
         h("p", { class: "learn-ask", text: "Choisis la bonne définition" }),
         h("div", { class: "learn-choices", role: "group", "aria-label": "Définitions proposées" }, cur.btns),
-        h("p", { class: "learn-hint" }, "Astuce : ", kbd("1"), "–", kbd(String(cur.choices.length)), " pour répondre, ", kbd("Entrée"), " pour continuer."),
+        h("p", { class: "learn-hint" }, "Astuce\u00a0: ", kbd("1"), "–", kbd(String(cur.choices.length)), " pour répondre, ", kbd("Entrée"), " pour continuer."),
         cur.feedback), card$);
     }
 
@@ -129,13 +118,8 @@
       if (!results.has(id)) results.set(id, ok);
       if (!ok) queue = requeue(queue, id);
 
-      cur.btns.forEach((b, j) => {
-        const state = j === i ? (ok ? "right" : "wrong") : cur.choices[j].correct ? "answer" : "dim";
-        b.dataset.state = state;
-        b.setAttribute("aria-disabled", "true");
-        if (state === "wrong") b.append(h("span", { class: "learn-tag" }, ui.icon("cross"), "Ta réponse"));
-        else if (state !== "dim") b.append(h("span", { class: "learn-tag" }, ui.icon("check"), "Bonne réponse"));
-      });
+      cur.btns.forEach((b, j) => ui.choiceState(b, j === i ? (ok ? "right" : "wrong") : cur.choices[j].correct ? "answer" : "dim"));
+      head.set(roundIds.length - new Set(queue).size, roundIds.length);
 
       const word = ok ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : "Pas tout à fait…";
       const cont = h("button", { type: "button", class: "btn btn--primary btn--lg learn-next", onclick: () => { if (cur === q) next(); } },
@@ -145,10 +129,10 @@
         h("span", { class: "learn-feedback-icon" }, ui.icon(ok ? "check" : "cross")),
         h("div", { class: "learn-feedback-text" },
           h("strong", { text: word }),
-          h("span", { text: ok ? "Bonne réponse, on enchaîne." : "La bonne réponse est en vert. Cette carte va revenir." })),
+          h("span", { text: ok ? "Bonne réponse, on enchaîne." : "La bonne réponse est cochée. Cette carte va revenir." })),
         cont);
       cur.feedback.hidden = false;
-      live.textContent = ok ? word + " Bonne réponse." : "Faux. La bonne réponse était : " + cur.card.def;
+      live.textContent = ok ? word + " Bonne réponse." : "Faux. La bonne réponse était\u00a0: " + cur.card.def;
       refreshBar();
       cont.focus({ preventScroll: true });
       // Keep the right answer visible above the sticky feedback bar.
@@ -159,6 +143,7 @@
     function showSummary() {
       const cards = store.set(setId).cards;
       if (!buildRound(cards).length) return showDone();
+      bar.hidden = true; // the summary shows the set bar with its legend
       const term = id => cards.find(c => c.id === id).term;
       const first = roundIds.filter(id => results.get(id)), retried = roundIds.filter(id => !results.get(id));
       const p = store.progress(setId);
@@ -184,7 +169,7 @@
     }
 
     function showDone() {
-      roundBadge.hidden = true;
+      hideBars();
       const n = usable(store.set(setId).cards).length;
       const title = h("h2", { class: "learn-done-title", tabindex: "-1", text: "Tu maîtrises tout ce jeu\u00a0!" });
       const restart = () => ui.confirm({
@@ -211,13 +196,13 @@
     }
 
     function showEmpty(cards) {
-      roundBadge.hidden = true;
+      hideBars();
       show(h("div", { class: "panel learn-empty" }, ui.emptyState({
         icon: "learn",
         title: "Pas encore de quoi apprendre",
         text: usable(cards).length < 2
           ? "Pour te poser des questions à choix, il faut au moins 2 cartes avec un terme et une définition."
-          : "Toutes tes cartes ont la même définition : impossible de proposer des choix différents. Ajoute ou modifie des cartes.",
+          : "Toutes tes cartes ont la même définition\u00a0: impossible de proposer des choix différents. Ajoute ou modifie des cartes.",
         action: h("a", { class: "btn btn--primary", href: back + "/modifier" }, ui.icon("plus"), "Ajouter des cartes"),
       })));
     }
