@@ -27,7 +27,9 @@
     } });
     const termC = choice("Entre le terme et la définition", "imp-term", [["Tabulation", "\t"], ["Virgule", ","], ["Point-virgule", ";"], ["Tiret ( - )", " - "], ["Autre", "?"]], "\t", () => { touched = true; refresh(); });
     const cardC = choice("Entre les cartes", "imp-card", [["Nouvelle ligne", "\n"], ["Point-virgule", ";"], ["Autre", "?"]], "\n", () => refresh());
-    const preview = h("div", { class: "edit-preview", "aria-live": "polite" });
+    // Only the count line is read aloud (the list below changes at every keystroke).
+    const countEl = h("p", { class: "edit-count", "aria-live": "polite" }), details = h("div");
+    const preview = h("div", { class: "edit-preview" }, countEl, details);
     const addBtn = h("button", { type: "submit", value: "ok", class: "btn btn--primary", disabled: true });
     const more = (n, one, many) => h("p", { class: "hint", text: `… et ${n} ${n > 1 ? many : one}` });
 
@@ -36,9 +38,10 @@
       result = cards.slice(0, room);
       const n = result.length;
       addBtn.disabled = !n;
-      addBtn.textContent = n === 1 ? "Ajouter 1 carte" : `Ajouter ${n} cartes`;
-      preview.replaceChildren(...[
-        h("p", { class: "edit-count", text: !ta.value.trim() ? "Les cartes trouvées s'afficheront ici." : n === 1 ? "1 carte trouvée" : `${n} cartes trouvées` }),
+      addBtn.textContent = !n ? "Ajouter" : n === 1 ? "Ajouter 1 carte" : `Ajouter ${n} cartes`;
+      const txt = !ta.value.trim() ? "Les cartes trouvées s'afficheront ici." : n === 1 ? "1 carte trouvée" : `${n} cartes trouvées`;
+      if (countEl.textContent !== txt) countEl.textContent = txt;
+      details.replaceChildren(...[
         cards.length > room && h("p", { class: "hint hint--danger", text: `Limite de ${MAX_CARDS} cartes : seules les ${room} premières seront ajoutées.` }),
         n > 0 && h("ul", { class: "edit-prev" }, result.slice(0, 5).map(c => h("li", { class: "edit-prev-item" },
           h("span", { class: "truncate", text: c.term }), icon("arrow-right"), h("span", { class: "truncate muted", text: c.def })))),
@@ -73,9 +76,13 @@
   EMF.views.edit = function (root, params) {
     const set = params.setId ? store.set(params.setId) : null;
     document.title = (set ? "Modifier le jeu" : "Nouveau jeu") + " - EMFstudy";
-    const myHash = location.hash, rows = [];
+    const myHash = location.hash, rows = [], all = [], undos = []; // undos: "Carte supprimée" toasts, closed when the editor goes
     let dirty = false, leaving = false;
-    const changed = () => { dirty = true; cardsHint.hidden = true; };
+    const empty = r => !r.term.value.trim() && !r.def.value.trim();
+    const filled = () => rows.filter(r => !empty(r)).length;
+    const count = () => { cardsTitle.textContent = `Cartes (${filled()})`; };
+    const changed = () => { dirty = true; cardsHint.hidden = true; count(); };
+    const closeUndos = () => undos.splice(0).forEach(t => t.close());
 
     const titleIn = h("input", { id: "edit-title", class: "input", type: "text", maxlength: 120, autocomplete: "off", value: set ? set.title : "", "aria-describedby": "edit-title-hint",
       oninput: () => { dirty = true; titleHint.hidden = true; titleIn.removeAttribute("aria-invalid"); } });
@@ -86,7 +93,7 @@
       h("option", { value: "", text: "Sans dossier", selected: !curFolder }),
       store.folders().map(f => h("option", { value: f.id, text: f.name, selected: f.id === curFolder })));
     const cardsHint = h("p", { class: "hint hint--danger", role: "alert", hidden: true, text: "Ajoute au moins une carte avec un terme ou une définition." });
-    const list = h("ol", { class: "edit-list" });
+    const list = h("ol", { class: "edit-list" }), cardsTitle = h("h2", { class: "section-title" });
 
     function makeRow(card) {
       const r = { id: card.id, info: card.info }; // info has no editor field: kept as is
@@ -95,14 +102,15 @@
       r.term = h("textarea", { class: "textarea", rows: 1, maxlength: 2000, value: card.term || "", oninput: grow });
       r.def = h("textarea", { class: "textarea", rows: 1, maxlength: 2000, value: card.def || "", oninput: grow,
         onkeydown: e => {
-          // Tab out of the last filled row adds a card (an empty last row lets Tab move on, so keyboard users are never trapped).
-          if (e.key === "Tab" && !e.shiftKey && r === rows[rows.length - 1] && (r.term.value.trim() || r.def.value.trim())) { e.preventDefault(); addRows([{}], true); }
+          // Tab out of the last filled row adds a card (an empty last row, or the limit, lets Tab move on, so keyboard users are never trapped).
+          if (e.key === "Tab" && !e.shiftKey && r === rows[rows.length - 1] && !empty(r) && addCard()) e.preventDefault();
         } });
       r.del = h("button", { type: "button", class: "btn btn--ghost btn--icon edit-del", onclick: () => removeRow(r) }, icon("trash"));
       r.li = h("li", { class: "edit-row" }, r.num,
         h("label", { class: "edit-cell edit-cell--term" }, h("span", { class: "edit-cap", text: "Terme" }), r.term),
         h("label", { class: "edit-cell edit-cell--def" }, h("span", { class: "edit-cap", text: "Définition" }), r.def),
         r.del);
+      all.push(r); // creation order, for undo
       return r;
     }
     function relabel(from = 0) {
@@ -122,17 +130,34 @@
       for (let i = from; i < rows.length; i++) { fit(rows[i].term); fit(rows[i].def); }
       if (focus) rows[from].term.focus();
     }
+    // Adds an empty card unless MAX_CARDS cards are already filled. Returns true when added.
+    function addCard() {
+      if (filled() >= MAX_CARDS) { ui.toast("Limite de " + MAX_CARDS + " cartes atteinte.", { type: "error" }); return false; }
+      addRows([{}], true);
+      return true;
+    }
+    // A filled card can be brought back (same row, same place) from the toast; an empty one just goes.
     function removeRow(r) {
-      const i = rows.indexOf(r);
+      const i = rows.indexOf(r), wasFilled = !empty(r);
       rows.splice(i, 1);
       r.li.remove();
       changed();
-      if (!rows.length) addRows([{}]);
+      const auto = !rows.length && (addRows([{}]), rows[0]); // the list never stays empty
       relabel(i);
       rows[Math.min(i, rows.length - 1)].term.focus();
+      if (!wasFilled) return;
+      undos.push(ui.toast("Carte supprimée", { action: { label: "Annuler", onclick: () => {
+        if (rows.includes(r)) return;
+        if (auto && rows.includes(auto) && empty(auto)) { rows.splice(rows.indexOf(auto), 1); auto.li.remove(); }
+        const next = all.slice(all.indexOf(r) + 1).find(x => rows.includes(x)); // back before its old next neighbour
+        list.insertBefore(r.li, next ? next.li : null);
+        rows.splice(next ? rows.indexOf(next) : rows.length, 0, r);
+        relabel();
+        changed();
+        r.term.focus();
+      } } }));
     }
     function importCards(cards) {
-      const empty = r => !r.term.value.trim() && !r.def.value.trim();
       rows.filter(empty).forEach(r => r.li.remove());
       const keep = rows.filter(r => !empty(r));
       rows.length = 0;
@@ -145,7 +170,7 @@
       ui.toast(cards.length === 1 ? "1 carte ajoutée" : cards.length + " cartes ajoutées");
     }
 
-    const room = () => MAX_CARDS - rows.filter(r => r.term.value.trim() || r.def.value.trim()).length;
+    const room = () => MAX_CARDS - filled();
 
     function save(e) {
       e.preventDefault();
@@ -159,6 +184,7 @@
       const data = { title, description: descIn.value, folderId: folderIn.value || null, cards };
       const saved = set ? store.updateSet(set.id, data) : store.createSet(data);
       dirty = false;
+      closeUndos();
       ui.go("#/jeu/" + saved.id);
       ui.toast("Jeu enregistré");
     }
@@ -204,7 +230,7 @@
           h("div", { class: "field" }, h("label", { class: "label", for: "edit-folder", text: "Dossier" }), folderIn)),
         h("section", { class: "section" },
           h("div", { class: "edit-cards-head" },
-            h("h2", { class: "section-title", text: "Cartes" }),
+            cardsTitle,
             h("div", { class: "spacer" }),
             h("button", { type: "button", class: "btn btn--sm", onclick: () => importDialog(room(), importCards) }, icon("import"), "Importer une liste"),
             EMF.ai && h("button", { type: "button", class: "btn btn--sm", onclick: () => EMF.photo.dialog(room(), (cards, title) => {
@@ -213,14 +239,16 @@
             }) }, icon("camera"), "Photo → cartes")),
           cardsHint,
           list,
-          h("button", { type: "button", class: "btn btn--block edit-add", onclick: () => addRows([{}], true) }, icon("plus"), "Ajouter une carte")),
+          h("button", { type: "button", class: "btn btn--block edit-add", onclick: addCard }, icon("plus"), "Ajouter une carte")),
         h("div", { class: "edit-bar" },
           h("button", { type: "button", class: "btn btn--ghost", onclick: () => leave(back) }, "Annuler"),
           h("button", { type: "submit", class: "btn btn--primary" }, icon("check"), set ? "Enregistrer" : "Créer le jeu")))));
     rows.forEach(r => { fit(r.term); fit(r.def); });
+    count();
     if (!set) titleIn.focus();
 
     return () => {
+      closeUndos();
       window.removeEventListener("beforeunload", onUnload);
       document.removeEventListener("click", onClick, true);
       guard = null;

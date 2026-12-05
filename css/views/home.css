@@ -21,12 +21,34 @@
 .home-welcome { display: flex; flex-direction: column; align-items: center; padding-top: var(--sp-4); }
 .home-mascot { width: 120px; height: 120px; border-radius: var(--r-lg); box-shadow: var(--shadow-2); transform: rotate(-4deg); }
 .home-welcome .empty { padding-top: var(--sp-5); }
-.home-welcome-actions { justify-content: center; margin-top: var(--sp-3); }
+.home-others { width: 100%; max-width: 440px; margin-top: var(--sp-4); }
+.home-others-title { margin-bottom: var(--sp-3); color: var(--text-soft); font-size: var(--fs-sm); font-weight: 600; text-align: center; }
+.home-other { flex-direction: row; align-items: center; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); box-shadow: none; font: inherit; }
+.home-other-icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: var(--r); background: var(--surface-2); color: var(--text-soft); }
+.home-other-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.home-other .tile-title { font-size: var(--fs-md); }
 
-/* Phones: the header buttons share full rows instead of a ragged wrap. */
+/* "Reprendre" band: the set studied last, one tap to carry on. */
+.home-resume { display: flex; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-5); padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-1); }
+.home-resume-icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: var(--r); background: var(--accent-soft); color: var(--text); }
+.home-resume-text { flex: 1; min-width: 0; }
+.home-resume-title { font-weight: 600; }
+.home-resume-sub { font-size: var(--fs-sm); color: var(--text-soft); }
+.home-resume .btn { flex: none; }
+
+.home-search-wrap { margin-bottom: var(--sp-5); }
+.home-search { max-width: 420px; }
+.home-results > .section:first-child { margin-top: 0; } /* the head already leaves its gap */
+.home-none { padding: var(--sp-5) 0; text-align: center; overflow-wrap: anywhere; }
+
+/* Phones: new set, photo and the "+" menu share ONE row (the labels may wrap rather than push a button down). */
 @media (max-width: 520px) {
-  .home-actions { width: 100%; }
-  .home-actions > .btn:not(.btn--icon) { flex: 1 1 auto; }
+  .home-actions { flex-wrap: nowrap; width: 100%; }
+  .home-actions > .btn:not(.btn--icon) { flex: 1 1 auto; min-width: 0; padding: 0 8px; gap: 6px; font-size: var(--fs-sm); line-height: 1.2; text-align: center; white-space: normal; }
+  .home-actions > .btn--icon { flex: none; }
+  .home-wide { display: none; } /* "Depuis une photo" becomes "Photo": the three controls stay on one row */
+  .home-photo-label { text-transform: capitalize; }
+  .home-actions > .btn.btn--primary { flex: none; white-space: nowrap; } /* "Nouveau jeu" stays on one line; the photo button wraps */
 }
 
 @media (prefers-reduced-motion: reduce) { .home-card:hover, .home-card:focus-within { transform: none; } }
