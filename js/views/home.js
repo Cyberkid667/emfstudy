@@ -23,18 +23,20 @@ EMF.views.home = function (root, params) {
   // Second menu opened from the "Déplacer" item (the shared menu has already closed, so this reopens cleanly).
   function moveMenu(s, btn) {
     const pick = (label, id) => ({
-      label, icon: s.folderId === id ? "check" : "folder",
+      label, icon: "folder", checked: s.folderId === id, disabled: s.folderId === id,
       onclick: () => { if (s.folderId !== id) { store.updateSet(s.id, { folderId: id }); ui.toast("Jeu déplacé : " + label); } },
     });
-    ui.menu(btn, [pick("Bibliothèque (sans dossier)", null), ...store.folders().map(f => pick(f.name, f.id))]);
+    ui.menu(btn, [pick("Bibliothèque (sans dossier)", null), ...store.folders().map(f => pick(f.name, f.id))], { title: "Déplacer vers" });
   }
 
   async function removeSet(s) {
     const ok = await ui.confirm({
       title: "Supprimer ce jeu ?", danger: true, confirmLabel: "Supprimer",
-      message: `« ${s.title} » et ses ${plural(s.cards.length, "carte", "cartes")} seront supprimés. Impossible d'annuler.`,
+      message: `« ${s.title} » et ses ${plural(s.cards.length, "carte", "cartes")} seront supprimés.`,
     });
-    if (ok) { store.deleteSet(s.id); ui.toast("Jeu supprimé"); }
+    if (!ok) return;
+    const removed = store.deleteSet(s.id);
+    if (removed) ui.toast("Jeu supprimé", { action: { label: "Annuler", onclick: () => store.restoreSet(removed) } });
   }
 
   async function newFolder() {
@@ -53,8 +55,8 @@ EMF.views.home = function (root, params) {
       message: `Le dossier « ${f.name} » sera supprimé. Ses jeux de cartes ne sont pas supprimés : ils retournent dans la bibliothèque.`,
     });
     if (!ok) return;
-    store.deleteFolder(f.id);
-    ui.toast("Dossier supprimé");
+    const removed = store.deleteFolder(f.id);
+    if (removed) ui.toast("Dossier supprimé", { action: { label: "Annuler", onclick: () => store.restoreFolder(removed) } });
     ui.go("#/");
   }
 

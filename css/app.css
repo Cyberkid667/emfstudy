@@ -13,6 +13,7 @@ TOKENS (colours redefined per theme on :root[data-theme="light"|"dark"])
           --success --success-text --success-soft --on-success  --warn --warn-text --warn-soft ("almost right")
           --fresh --learning --mastered (level colours) --star
           --art-der --art-die --art-das (German articles: neither red nor green, 4.5:1 on --surface)
+  toast   --toast-ok-icon (green check on the inverted ok toast; error toast uses --danger-soft / --danger-text)
   depth   --shadow-1 (resting) --shadow-2 (hover, raised) --shadow-3 (menus, dialogs, toasts) --shadow (= --shadow-3) --backdrop
   space   --sp-1 4  --sp-2 8  --sp-3 12  --sp-4 16  --sp-5 24  --sp-6 32  --sp-7 48 (px)
   radius  --r-xs 6  --r-sm 8  --r 10  --r-lg 12  --r-pill
@@ -21,6 +22,7 @@ TOKENS (colours redefined per theme on :root[data-theme="light"|"dark"])
   motion  --dur-1 120ms (hover, press) --dur-2 160ms (menus, toasts) --dur-3 200ms (screens) --dur-4 300ms (bars)
           --ease-out --ease-in --ease (= --ease-out)
   sizes   --tap 44px --tap-lg 56px (touch targets)  --topbar-h (60px, 56px at 520px and below)
+  --toast-lift (not a token, default 0px): a screen with a bar stuck to the bottom sets it on :root to lift the toasts above the bar
 
 LAYOUT     .page (centred container, 960px) .page--narrow (720px) .page--study (820px)
            .page-head > (.page-head-text > .page-title h1 + .page-sub p) + .page-actions (buttons)
@@ -33,7 +35,10 @@ SURFACES   .panel  .panel--pop (raised: stronger shadow)  .tile (clickable a/but
 CHIPS      .chips > .chip[aria-pressed]  (.chip--star: yellow when pressed)
 STATUS     .badge (.badge--primary --accent --success --danger)  .dot (.dot--0 nouvelle, --1 en cours, --2 maîtrisée)
            .progress (> .progress-seg--mastered|learning|fresh, built by EMF.ui.progressBar) .progress--lg  .legend > .legend-item (.dot + text)
-OVERLAYS   .dialog (.dialog-title .dialog-text .dialog-actions)  .menu > .menu-item(--danger)  .toast-zone > .toast   (all built by EMF.ui)
+OVERLAYS   .dialog (.dialog-title .dialog-text .dialog-actions)   (all built by EMF.ui)
+           .menu > .menu-title? + .menu-item(--danger) (+ .menu-item-check at the end, [aria-disabled="true"] = inactive)
+           .toast-zone > .toast.toast--ok|--error > .toast-icon .toast-text .toast-action? .toast-close?  (.is-leaving = exit animation)
+BUSY       .spinner (1em ring, EMF.ui.spinner)  .btn.is-busy (EMF.ui.busy: disabled but label stays readable)
 EMPTY      .empty > .empty-icon .empty-title .empty-text + action   (EMF.ui.emptyState)
 UTILITIES  .muted .sr-only .truncate .kbd .icon (inline svg, 1.25em)
 */
@@ -58,6 +63,7 @@ UTILITIES  .muted .sr-only .truncate .kbd .icon (inline svg, 1.25em)
   --fresh: #e2e1dc; --learning: #ffc83d; --mastered: #1e9e5a; --star: #b18100;
   --art-der: #1f5fbf; --art-die: #a12f8c; --art-das: #975a00;
   --focus: #1a73e8; --backdrop: rgba(20, 21, 24, 0.4);
+  --toast-ok-icon: #4ade80; /* green check on the dark toast */
   --shadow-1: 0 1px 2px rgba(20, 21, 24, 0.04);
   --shadow-2: 0 1px 2px rgba(20, 21, 24, 0.04), 0 4px 14px rgba(20, 21, 24, 0.06);
   --shadow-3: 0 2px 6px rgba(20, 21, 24, 0.06), 0 12px 32px rgba(20, 21, 24, 0.10);
@@ -77,6 +83,7 @@ UTILITIES  .muted .sr-only .truncate .kbd .icon (inline svg, 1.25em)
   --fresh: #34353a; --learning: #ffc83d; --mastered: #2bb36a; --star: #ffc83d;
   --art-der: #7fb0ff; --art-die: #e89ad8; --art-das: #e9a84a;
   --focus: #78abf6; --backdrop: rgba(0, 0, 0, 0.6);
+  --toast-ok-icon: #157a45; /* green check on the light toast */
   --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.30);
   --shadow-2: 0 1px 2px rgba(0, 0, 0, 0.30), 0 4px 14px rgba(0, 0, 0, 0.28);
   --shadow-3: 0 2px 6px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.45);
@@ -305,13 +312,37 @@ img, svg { display: block; }
 @media (hover: hover) { .menu-item:hover { background: var(--surface-2); } }
 .menu-item:focus-visible { outline-offset: -2px; }
 .menu-item--danger, .menu-item--danger .icon { color: var(--danger-text); }
+.menu-title { padding: var(--sp-2) 12px var(--sp-1); color: var(--text-faint); font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.02em; }
+.menu-item .menu-item-check { margin-left: auto; color: var(--link); }
+.menu-item[aria-disabled="true"], .menu-item[aria-disabled="true"] .icon { color: var(--text-faint); cursor: default; }
+@media (hover: hover) { .menu-item[aria-disabled="true"]:hover { background: none; } }
 
-/* Toast */
-.toast-zone { position: fixed; z-index: 60; left: 50%; bottom: calc(var(--sp-5) + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); width: max-content; max-width: calc(100vw - 32px); pointer-events: none; }
+/* Toast: inverted pill (ok) or red-tinted (error); icon, text, optional action and close button */
+.toast-zone { position: fixed; z-index: 60; left: 50%; bottom: calc(var(--sp-5) + var(--toast-lift, 0px) + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); width: max-content; max-width: calc(100vw - 32px); pointer-events: none; }
 .toast {
-  padding: 10px 16px; border-radius: var(--r); background: var(--text); color: var(--bg);
+  display: flex; align-items: center; gap: var(--sp-3); max-width: min(480px, calc(100vw - 32px)); padding: 10px 16px; pointer-events: auto;
+  border: 1px solid transparent; border-radius: var(--r); background: var(--text); color: var(--bg);
   font-weight: 500; line-height: 1.35; box-shadow: var(--shadow-3); animation: rise var(--dur-2) var(--ease-out);
 }
+.toast--ok .toast-icon { color: var(--toast-ok-icon); }
+.toast--error { background: var(--danger-soft); border-color: var(--danger); color: var(--text); }
+.toast--error .toast-icon { color: var(--danger-text); }
+.toast.is-leaving { pointer-events: none; animation: sink var(--dur-2) var(--ease-in) forwards; }
+.toast-text { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.toast-action, .toast-close {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; margin: 0; border: 0; border-radius: var(--r-sm);
+  background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-1) var(--ease-out);
+}
+.toast-action { min-height: 32px; padding: 0 var(--sp-2); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.toast-close { width: 32px; height: 32px; margin-right: calc(var(--sp-2) * -1); padding: 0; }
+.toast-action:focus-visible, .toast-close:focus-visible { outline-color: currentColor; outline-offset: 0; } /* the blue ring is weak on the toast background */
+.toast-action:active, .toast-close:active { background: color-mix(in srgb, currentColor 18%, transparent); }
+@media (hover: hover) { .toast-action:hover, .toast-close:hover { background: color-mix(in srgb, currentColor 14%, transparent); } }
+
+/* Spinner and busy button */
+.spinner { display: inline-block; flex: none; width: 1em; height: 1em; vertical-align: -0.125em; border: 0.14em solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 0.7s linear infinite; }
+.btn.is-busy:disabled { opacity: 0.8; cursor: progress; }
 
 /* Empty state */
 .empty { display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); padding: var(--sp-7) var(--sp-4); text-align: center; }
@@ -335,16 +366,23 @@ img, svg { display: block; }
 
 @keyframes pop { from { opacity: 0; transform: scale(0.97); } }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+@keyframes sink { to { opacity: 0; transform: translateY(6px); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes breathe { 50% { opacity: 0.35; } }
 
 @media (prefers-reduced-motion: reduce) {
   :root { --dur-1: 0ms; --dur-2: 0ms; --dur-3: 0ms; --dur-4: 0ms; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   .tile:hover, .tile:active, .btn:active:not(:disabled), .back-link:hover .icon { transform: none; }
+  /* The ring must not freeze: a calm slow pulse keeps "in progress" visible */
+  .spinner { border-right-color: currentColor; animation: breathe 1.6s ease-in-out infinite !important; }
 }
 
 /* Touch screens: small controls still get a finger-sized target (after every base rule, so it wins). */
 @media (pointer: coarse) {
   .btn--sm, .chip, .back-link, .menu-item { min-height: var(--tap); }
+  .toast-action { min-height: var(--tap); }
+  .toast-close { width: var(--tap); height: var(--tap); margin-right: calc(var(--sp-3) * -1); }
   .btn--icon.btn--sm { width: var(--tap); }
   /* A focused field is not left under the sticky top bar. */
   .input, .textarea, .select { scroll-margin-top: calc(var(--topbar-h) + 24px + env(safe-area-inset-top, 0px)); }

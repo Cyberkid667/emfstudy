@@ -83,3 +83,6 @@
   position: sticky; bottom: calc(-1 * var(--sp-5)); z-index: 1; margin: var(--sp-4) calc(-1 * var(--sp-5)) calc(-1 * var(--sp-5));
   padding: var(--sp-3) var(--sp-5); background: var(--surface); border-top: 2px solid var(--line);
 }
+
+/* Keep messages above the sticky Annuler / Enregistrer bar. */
+:root:has(.edit-bar) { --toast-lift: 80px; }

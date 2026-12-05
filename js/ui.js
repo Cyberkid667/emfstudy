@@ -5,11 +5,18 @@
        children: nodes, strings/numbers (text nodes), nested arrays; null/false skipped. Never pass HTML strings.
    icon(name) -> <svg class="icon" aria-hidden="true">  names: plus folder cards learn star star-fill edit trash more back close
        shuffle check cross sun moon auto arrow-left arrow-right flip import move reset ai camera eye eye-off cloze exam
-       speaker list article translate verb quiz
-   toast(message)                                               transient message (aria-live polite)
+       speaker list article translate verb quiz export alert
+   toast(message, { type, action, duration }?) -> { close() }   type "ok" (default) | "error"; action = { label, onclick } (runs, then closes);
+       duration ms (default 4000, 8000 with action, 10000 error; 0 = stays). Close button with action, error or duration 0.
+       Paused on hover/focus; max 3 (oldest goes). Read aloud via #ui-live-polite / #ui-live-alert (.sr-only, made at start-up).
+       Screens with a bar stuck to the bottom set the CSS variable --toast-lift.
    confirm({ title, message, confirmLabel, danger }) -> Promise<boolean>
    prompt({ title, label, value, confirmLabel, maxLength }) -> Promise<string|null>   trimmed, null when cancelled or empty
-   menu(buttonEl, items)    items = [{ label, icon, danger, onclick }]; toggles; arrows/Home/End/Escape; closes on outside click, scroll, route change
+   labelDialog(dialogEl, titleEl, textEl?) -> dialogEl          aria-labelledby/-describedby (ids made when missing); for hand-made <dialog>s
+   menu(buttonEl, items, { title }?)    items = [{ label, icon, danger, checked, disabled, onclick }]; toggles; arrows/Home/End/Escape;
+       closes on outside click, scroll, route change. checked (boolean) -> menuitemradio + check mark; disabled -> stays open, does nothing
+   spinner(label?) -> span.spinner                              role=status + aria-label with a label, aria-hidden without
+   busy(btn, on) -> btn                                         on: .is-busy, aria-busy, disabled, spinner first; off: restores disabled
    progressBar(progress) -> .progress element (from EMF.store.progress())
    emptyState({ icon, title, text, action }) -> .empty element (action = optional element)
    go(hash)                                                     location.hash = hash */
@@ -60,6 +67,8 @@
     "arrow-right": '<path d="M5 12h14M13 6l6 6-6 6"/>',
     flip: '<path d="M4 12a8 8 0 0 1 14.3-4.9M20 12a8 8 0 0 1-14.3 4.9"/><path d="M18.5 3v4.3h-4.3M5.5 21v-4.3h4.3"/>',
     import: '<path d="M12 3v11.5M7.5 10l4.5 4.5 4.5-4.5M4 16.5v2A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5v-2"/>',
+    export: '<path d="M12 14.5V3M7.5 7.5L12 3l4.5 4.5M4 16.5v2A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5v-2"/>',
+    alert: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5M12 16.4v.2"/>',
     move: '<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.2h7.5A2.5 2.5 0 0 1 21 9.7v7.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M9 13.5h6.5M13 11l2.5 2.5L13 16"/>',
     reset: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 3.5v4h4"/>',
     ai: '<path d="M11 3c.8 5 2.5 6.7 7.5 7.5-5 .8-6.7 2.5-7.5 7.5-.8-5-2.5-6.7-7.5-7.5C8.5 9.7 10.2 8 11 3z"/><path d="M18.5 15.5c.3 1.7.8 2.2 2.5 2.5-1.7.3-2.2.8-2.5 2.5-.3-1.7-.8-2.2-2.5-2.5 1.7-.3 2.2-.8 2.5-2.5z"/>',
@@ -85,17 +94,75 @@
     return svg;
   }
 
-  let zone;
-  function toast(message) {
-    if (!zone) document.body.append((zone = h("div", { class: "toast-zone", role: "status", "aria-live": "polite" })));
-    const t = h("div", { class: "toast", text: message });
+  // Live regions must exist (empty) before the first message, or screen readers miss it.
+  const zone = h("div", { class: "toast-zone", role: "region", "aria-label": "Messages" });
+  const live = {
+    polite: h("div", { id: "ui-live-polite", class: "sr-only", role: "status", "aria-live": "polite" }),
+    alert: h("div", { id: "ui-live-alert", class: "sr-only", role: "alert", "aria-live": "assertive" }),
+  };
+  const mount = () => { if (!zone.isConnected && document.body) document.body.append(zone, live.polite, live.alert); };
+  mount();
+  // Cleared, then set on the next frame: the same message twice is read twice.
+  function announce(region, text) {
+    region.textContent = "";
+    requestAnimationFrame(() => { region.textContent = text; });
+  }
+
+  const toasts = []; // open handles, oldest first
+  function toast(message, opts) {
+    const { type = "ok", action, duration } = opts || {};
+    const err = type === "error", ms = duration != null ? duration : err ? 10000 : action ? 8000 : 4000;
+    let timer = 0, left = ms, start = 0, hover = false, focus = false, done = false;
+    const run = () => { if (ms && !done && !hover && !focus && !timer) { start = Date.now(); timer = setTimeout(close, left); } };
+    const pause = () => { if (timer) { clearTimeout(timer); timer = 0; left = Math.max(1500, left - (Date.now() - start)); } };
+    function close() {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      toasts.splice(toasts.indexOf(handle), 1);
+      let fb = 0;
+      const rm = () => {
+        clearTimeout(fb);
+        // Focus on a vanishing button would fall to <body>: hand it to the page instead.
+        if (t.contains(document.activeElement)) { const m = document.getElementById("app"); if (m) m.focus({ preventScroll: true }); }
+        t.remove();
+      };
+      t.addEventListener("animationend", e => { if (e.target === t) rm(); });
+      fb = setTimeout(rm, 400);
+      t.classList.add("is-leaving");
+    }
+    const handle = { close };
+    const t = h("div", {
+      class: "toast toast--" + (err ? "error" : "ok"),
+      onpointerenter: () => { hover = true; pause(); }, onpointerleave: () => { hover = false; run(); },
+      onfocusin: () => { focus = true; pause(); }, onfocusout: e => { focus = t.contains(e.relatedTarget); run(); },
+    },
+      icon(err ? "alert" : "check"),
+      h("span", { class: "toast-text", text: message }),
+      action && h("button", { type: "button", class: "toast-action", text: action.label,
+        onclick: () => { if (done) return; try { if (action.onclick) action.onclick(); } finally { close(); } } }),
+      (action || err || ms === 0) && h("button", { type: "button", class: "toast-close", "aria-label": "Fermer", onclick: close }, icon("close")));
+    t.firstChild.classList.add("toast-icon");
+    while (toasts.length >= 3) toasts[0].close();
+    toasts.push(handle);
+    mount();
     zone.append(t);
-    setTimeout(() => t.remove(), 3500);
+    announce(err ? live.alert : live.polite, String(message));
+    run();
+    return handle;
+  }
+
+  let uid = 0;
+  function labelDialog(d, title, text) {
+    const idOf = el => el.id || (el.id = "ui-dlg-" + ++uid);
+    if (title) d.setAttribute("aria-labelledby", idOf(title));
+    if (text) d.setAttribute("aria-describedby", idOf(text));
+    return d;
   }
 
   // Opens a modal <dialog> around a form; done(returnValue) runs once it closes, then it is removed.
   function openDialog(form, done) {
-    const d = h("dialog", { class: "dialog" }, form);
+    const d = labelDialog(h("dialog", { class: "dialog" }, form), form.querySelector(".dialog-title"), form.querySelector(".dialog-text"));
     form.method = "dialog";
     d.addEventListener("close", () => { d.remove(); done(d.returnValue); });
     document.body.append(d);
@@ -121,7 +188,6 @@
     });
   }
 
-  let uid = 0;
   function prompt({ title, label, value = "", confirmLabel = "Valider", maxLength } = {}) {
     return new Promise(resolve => {
       let d;
@@ -149,15 +215,22 @@
     window.removeEventListener("resize", m.away);
     if (refocus) m.btn.focus();
   }
-  function menu(btn, items) {
+  function menu(btn, items, opts) {
     if (open && open.btn === btn) return closeMenu(true);
     closeMenu(false);
-    const el = h("div", { class: "menu", role: "menu" },
-      items.map(it => h("button", {
-        type: "button", role: "menuitem", tabindex: "-1",
-        class: "menu-item" + (it.danger ? " menu-item--danger" : ""),
-        onclick: () => { closeMenu(true); if (it.onclick) it.onclick(); },
-      }, it.icon && icon(it.icon), h("span", { text: it.label }))));
+    const title = opts && opts.title, titleId = title ? "ui-menu-title-" + ++uid : null;
+    const check = () => { const s = icon("check"); s.classList.add("menu-item-check"); return s; };
+    const el = h("div", { class: "menu", role: "menu", "aria-labelledby": titleId },
+      title && h("div", { id: titleId, class: "menu-title", text: title }),
+      items.map(it => {
+        const radio = typeof it.checked === "boolean";
+        return h("button", {
+          type: "button", role: radio ? "menuitemradio" : "menuitem", tabindex: "-1",
+          "aria-checked": radio && String(it.checked), "aria-disabled": it.disabled && "true",
+          class: "menu-item" + (it.danger ? " menu-item--danger" : ""),
+          onclick: () => { if (it.disabled) return; closeMenu(true); if (it.onclick) it.onclick(); },
+        }, it.icon && icon(it.icon), h("span", { text: it.label }), it.checked === true && check());
+      }));
     el.addEventListener("keydown", e => {
       const list = [...el.querySelectorAll(".menu-item")], i = list.indexOf(document.activeElement);
       const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: list.length - 1 }[e.key];
@@ -203,10 +276,31 @@
       action);
   }
 
+  const spinner = label => h("span", label ? { class: "spinner", role: "status", "aria-label": label } : { class: "spinner", "aria-hidden": "true" });
+  const busyState = new WeakMap(); // btn -> { was (disabled before), sp (spinner) }
+  function busy(btn, on) {
+    const st = busyState.get(btn);
+    if (on && !st) {
+      const sp = spinner();
+      busyState.set(btn, { was: btn.disabled, sp });
+      btn.prepend(sp);
+      btn.classList.add("is-busy");
+      btn.setAttribute("aria-busy", "true");
+      btn.disabled = true;
+    } else if (!on && st) {
+      busyState.delete(btn);
+      st.sp.remove();
+      btn.classList.remove("is-busy");
+      btn.removeAttribute("aria-busy");
+      btn.disabled = st.was;
+    }
+    return btn;
+  }
+
   // Sets made before 2026-12 hold " · " inside verb forms and hints: shown as commas.
   const commas = s => String(s || "").replace(/\s*·\s*/g, ", ");
   // Short facts side by side, each in its own pill: no separator sign between them.
   const tags = (items, cls) => h("p", { class: "tags" + (cls ? " " + cls : "") }, items.filter(Boolean).map(t => h("span", { class: "badge", text: t })));
 
-  EMF.ui = { h, icon, toast, confirm, prompt, menu, progressBar, emptyState, tags, commas, go: hash => { location.hash = hash; } };
+  EMF.ui = { h, icon, toast, confirm, prompt, labelDialog, menu, spinner, busy, progressBar, emptyState, tags, commas, go: hash => { location.hash = hash; } };
 })();

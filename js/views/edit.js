@@ -59,6 +59,7 @@
         h("button", { type: "button", class: "btn btn--ghost", onclick: () => d.close("cancel") }, "Annuler"),
         addBtn));
     const d = h("dialog", { class: "dialog edit-import" }, form);
+    ui.labelDialog(d, form.querySelector(".dialog-title"), form.querySelector(".dialog-text"));
     d.addEventListener("close", () => d.remove());
     document.body.append(d);
     refresh();

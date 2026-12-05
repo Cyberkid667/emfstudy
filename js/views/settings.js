@@ -22,7 +22,7 @@ EMF.views.settings = function (root) {
   }
 
   const can = (obj, fn) => !!obj && typeof obj[fn] === "function";
-  const exportBtn = h("button", { type: "button", class: "btn", onclick: () => EMF.transfer.exportAll() }, ui.icon("import"), "Exporter une sauvegarde");
+  const exportBtn = h("button", { type: "button", class: "btn", onclick: () => EMF.transfer.exportAll() }, ui.icon("export"), "Exporter une sauvegarde");
   const restoreBtn = h("button", { type: "button", class: "btn", onclick: () => EMF.transfer.restoreFromFile() }, ui.icon("reset"), "Restaurer une sauvegarde");
   const eraseBtn = h("button", { type: "button", class: "btn btn--danger", onclick: erase }, ui.icon("trash"), "Effacer toutes mes données");
   exportBtn.disabled = !can(EMF.transfer, "exportAll");

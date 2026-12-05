@@ -170,7 +170,7 @@
     catch (e) {
       if (!warned) {
         warned = true;
-        EMF.ui && EMF.ui.toast("Impossible d'enregistrer ta configuration sur cet appareil : elle sera oubliée en fermant la page.");
+        EMF.ui && EMF.ui.toast("Impossible d'enregistrer ta configuration sur cet appareil : elle sera oubliée en fermant la page.", { type: "error" });
       }
     }
     notify();

@@ -6,6 +6,8 @@
 (function () {
   const { store, ui } = EMF, { h, icon } = ui;
   const MAX_CARDS = 2000;
+  // Names the dialog after its current title (the steps swap the form content, so call it again after each swap).
+  const nameDialog = d => ui.labelDialog(d, d.querySelector(".dialog-title"), d.querySelector(".dialog-text"));
   const FIT = !CSS.supports("field-sizing", "content"); // JS auto-grow only where the CSS one is missing
   const fit = t => { if (FIT && t.isConnected) { t.style.height = "auto"; t.style.height = t.scrollHeight + 4 + "px"; } };
   const errText = e => (e && typeof e.message === "string" && e.message) || "Une erreur inattendue est survenue. Réessaie.";
@@ -30,6 +32,7 @@
   function noKey(form, d, title, text, cancelBtn) {
     const go = h("a", { class: "btn btn--primary", href: "#/ia" }, icon("ai"), "Configurer mon IA");
     form.append(h("h2", { class: "dialog-title", text: title }), h("p", { class: "dialog-text", text }), h("div", { class: "dialog-actions" }, cancelBtn, go));
+    nameDialog(d);
     document.body.append(d);
     d.showModal();
     go.focus();
@@ -196,6 +199,7 @@
         list,
         h("div", { class: "dialog-actions" }, cancelBtn, addBtn)].filter(Boolean));
       relabel();
+      nameDialog(d);
       update();
       rows.forEach(r => { fit(r.term); fit(r.def); });
       rows[0].term.focus();
@@ -208,6 +212,7 @@
       status, err,
       h("div", { class: "dialog-actions" }, cancelBtn, analyse)].filter(Boolean)); // filter: false would be appended as the text "false"
     draw();
+    nameDialog(d);
     document.body.append(d);
     d.showModal();
     (pickBtn.disabled ? cancelBtn : snapBtn || pickBtn).focus();
@@ -235,6 +240,7 @@
         h("p", { class: "dialog-text", text: "Ton IA prépare tes exercices à partir des cartes. Ça peut prendre une minute." }),
         h("div", { class: "progress edit-photo-busy", role: "progressbar", "aria-label": "Création des exercices" }, h("span", { class: "progress-seg progress-seg--learning" })),
         h("div", { class: "dialog-actions" }, stop));
+      nameDialog(d);
       stop.focus();
       try {
         const res = await ai.makeExercises(set.cards, { want, title: set.title, signal: c.signal });
@@ -259,6 +265,7 @@
           h("p", { class: "hint hint--danger", role: "alert", text: (e && e.code === "aborted" ? "Création des exercices annulée." : errText(e)) + costNote(e) }),
           h("div", { class: "dialog-actions" },
             h("button", { type: "button", class: "btn btn--ghost", onclick: () => { d.close(); ui.go(setHref); } }, "Voir le jeu"), retry));
+        nameDialog(d);
         retry.focus();
       }
     }

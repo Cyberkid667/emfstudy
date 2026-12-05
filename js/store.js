@@ -6,11 +6,13 @@
    info   = { kind?, article?, plural?, forms?, examples?: [≤3], alt?: [≤4] }   exercises = { lang, texts, quiz, verbs, createdAt }
    clean.info(x) / clean.exercises(x) -> cleaned copy or undefined (also used by ai.js)
    folders() -> [folder] by name            folder(id) -> folder|null
-   createFolder(name) -> folder             renameFolder(id, name)          deleteFolder(id)  (its sets go to the root)
+   createFolder(name) -> folder             renameFolder(id, name)
+   deleteFolder(id) -> { folder, setIds }|null  (its sets go to the root)    restoreFolder(removed) -> folder|null  (undo: sets of setIds still at the root go back in; null if the id exists, null after eraseAll/restore)
    sets() all | sets(null) root | sets(folderId)  -> [set] by updatedAt desc        set(id) -> set|null
    createSet({ title, description, folderId, cards:[{term, def}] }) -> set
    updateSet(id, { title?, description?, folderId?, cards?, exercises? }) -> set   cards = FULL new list [{ id?, term, def, info? }]: known id keeps star + stats (+ info when none is given); exercises null removes them
-   deleteSet(id)       toggleStar(setId, cardId) -> bool        recordAnswer(setId, cardId, correct)
+   deleteSet(id) -> removed set|null        restoreSet(set) -> set|null  (undo: same object back, updatedAt kept, unknown folder -> root; null if the id exists, null after eraseAll/restore)
+   toggleStar(setId, cardId) -> bool        recordAnswer(setId, cardId, correct)
    resetProgress(setId)                     progress(setId) -> { total, fresh, learning, mastered, percent }
    settings() -> { theme: auto|light|dark, shuffle, starredOnly, frontSide: term|def }    setSetting(key, value)
    subscribe(fn) -> unsubscribe()   fn(kind): kind is "settings" when only a setting changed, undefined otherwise
@@ -25,6 +27,7 @@ var EMF = (window.EMF = { views: {} });
   const DEFAULTS = { theme: "auto", shuffle: false, starredOnly: false, frontSide: "term" };
   const CHOICES = { theme: ["auto", "light", "dark"], frontSide: ["term", "def"] };
   let data, subs = [], warned = false;
+  let undoable = new WeakSet(); // results of deleteSet/deleteFolder that can still be undone
 
   const now = () => Date.now();
   const newId = () => now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -110,7 +113,7 @@ var EMF = (window.EMF = { views: {} });
       if (!warned && !quiet) {
         warned = true;
         // ui.js may not be loaded yet when this runs at startup.
-        setTimeout(() => EMF.ui && EMF.ui.toast("Impossible d'enregistrer sur cet appareil : tes changements seront perdus en fermant la page."));
+        setTimeout(() => EMF.ui && EMF.ui.toast("Impossible d'enregistrer sur cet appareil : tes changements seront perdus en fermant la page.", { type: "error", duration: 0 }));
       }
       return false;
     }
@@ -200,9 +203,25 @@ var EMF = (window.EMF = { views: {} });
       commit();
     },
     deleteFolder(id) {
-      data.folders = data.folders.filter(f => f.id !== id);
-      data.sets.forEach(s => { if (s.folderId === id) s.folderId = null; });
+      const f = folder(id);
+      if (!f) return null;
+      const setIds = [];
+      data.folders = data.folders.filter(x => x !== f);
+      data.sets.forEach(s => { if (s.folderId === id) { s.folderId = null; setIds.push(s.id); } });
       commit();
+      const r = { folder: f, setIds };
+      undoable.add(r);
+      return r;
+    },
+    // Undo of deleteFolder: sets moved elsewhere since then stay where they are.
+    restoreFolder(removed) {
+      const f = removed && removed.folder;
+      if (!undoable.has(removed) || !f || typeof f !== "object" || typeof f.id !== "string" || typeof f.name !== "string" || folder(f.id)) return null;
+      data.folders.push(f);
+      const ids = Array.isArray(removed.setIds) ? removed.setIds : [];
+      data.sets.forEach(s => { if (s.folderId === null && ids.includes(s.id)) s.folderId = f.id; });
+      commit();
+      return f;
     },
 
     sets(folderId) {
@@ -233,8 +252,20 @@ var EMF = (window.EMF = { views: {} });
       return s;
     },
     deleteSet(id) {
-      data.sets = data.sets.filter(s => s.id !== id);
+      const s = set(id);
+      if (!s) return null;
+      data.sets = data.sets.filter(x => x !== s);
       commit();
+      undoable.add(s);
+      return s;
+    },
+    // Undo of deleteSet: the very object comes back, updatedAt untouched.
+    restoreSet(s) {
+      if (!undoable.has(s) || !s || typeof s !== "object" || typeof s.id !== "string" || !Array.isArray(s.cards) || set(s.id)) return null;
+      s.folderId = validFolder(s.folderId);
+      data.sets.push(s);
+      commit();
+      return s;
     },
 
     toggleStar(setId, cardId) {
@@ -290,12 +321,14 @@ var EMF = (window.EMF = { views: {} });
       const prev = data;
       data = d;
       if (!save(true)) { data = prev; throw new Error("Ce fichier est trop gros pour être enregistré sur cet appareil : rien n'a été changé."); }
+      undoable = new WeakSet();
       commit();
       return { sets: d.sets.length, folders: d.folders.length };
     },
     eraseAll() {
       // Saved as an empty library (not removed), so the example set does not come back on reload.
       data = blank();
+      undoable = new WeakSet();
       commit();
     },
     subscribe(fn) {

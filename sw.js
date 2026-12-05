@@ -1,6 +1,6 @@
 // EMFstudy service worker: network first (updates show at once), cache as the offline fallback.
 // Bump VERSION to drop every old cache on the next activation.
-var VERSION = "emfstudy-v3";
+var VERSION = "emfstudy-v4";
 var EXTRA = ["assets/icone-180.png", "assets/icone-192.png", "assets/icone-512.png", "assets/icone-maskable-512.png",
   "assets/fonts/rubik-latin.woff2", "assets/fonts/rubik-latin-ext.woff2"]; // fonts are referenced from css/app.css, not from index.html
 

@@ -46,11 +46,11 @@ EMF.views.set = function (root, params) {
       : hasExam || n < 4 ? mode(null, iconName, title, hasExam ? none : "Il faut au moins 4 cartes", true)
       : mode(() => gen({ cloze: false, exam: true }, base + sub), iconName, title, "Créer avec l'IA");
     const moreBtn = h("button", { type: "button", class: "btn btn--icon", "aria-label": "Plus d'actions", onclick: () => ui.menu(moreBtn, [
-      EMF.transfer && { label: "Exporter le jeu", icon: "import", onclick: () => EMF.transfer.exportSet(id) }, {
+      EMF.transfer && { label: "Exporter le jeu", icon: "export", onclick: () => EMF.transfer.exportSet(id) }, {
       label: "Supprimer le jeu", icon: "trash", danger: true, onclick: async () => {
-        if (!await ui.confirm({ title: "Supprimer ce jeu ?", message: `« ${set.title} » et ses ${n} carte(s) seront supprimés pour de bon.`, confirmLabel: "Supprimer", danger: true })) return;
-        store.deleteSet(id);
-        ui.toast("Jeu supprimé");
+        if (!await ui.confirm({ title: "Supprimer ce jeu ?", message: `« ${set.title} » et ses ${n} carte(s) seront supprimés.`, confirmLabel: "Supprimer", danger: true })) return;
+        const removed = store.deleteSet(id);
+        if (removed) ui.toast("Jeu supprimé", { action: { label: "Annuler", onclick: () => store.restoreSet(removed) } });
         ui.go(back[0]);
       },
     }].filter(Boolean)) }, ui.icon("more"));

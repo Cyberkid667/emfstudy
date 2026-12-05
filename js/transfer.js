@@ -138,7 +138,7 @@
       input = null;
       if (!file) return;
       try { await onFile(file); }
-      catch (e) { EMF.ui.toast(e && String(e.message).startsWith("Ce fichier") ? e.message : BAD); }
+      catch (e) { EMF.ui.toast(e && String(e.message).startsWith("Ce fichier") ? e.message : BAD, { type: "error" }); }
     });
     document.body.append(input);
     input.click();

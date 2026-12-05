@@ -127,3 +127,8 @@
 @keyframes learn-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 @keyframes learn-bounce { 0%, 100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-14px) rotate(-6deg); } 60% { transform: translateY(0) rotate(4deg); } }
 @keyframes learn-twinkle { from { opacity: 0.55; scale: 0.85; } to { opacity: 1; scale: 1.1; } }
+
+/* Keep messages above the sticky feedback bar ("Continuer"). */
+:root:has(.learn-feedback:not([hidden])) { --toast-lift: 96px; }
+/* On phones the bar takes two rows ("Continuer" goes full width). */
+@media (max-width: 520px) { :root:has(.learn-feedback:not([hidden])) { --toast-lift: 170px; } }
