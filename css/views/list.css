@@ -1,0 +1,47 @@
+/* "Liste" page (js/views/list.js): searchable word table, one column can be blurred. */
+.list-page { display: flex; flex-direction: column; gap: var(--sp-4); }
+.list-page .page-head { margin-bottom: 0; }
+.list-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-4); }
+.list-tools .input { flex: 1 1 220px; max-width: 420px; }
+.list-count { font-size: var(--fs-sm); font-weight: 700; }
+.list-wrap { padding: 0; overflow-x: auto; }
+.list-table { width: 100%; min-width: 560px; border-collapse: collapse; text-align: left; }
+.list-table th { padding: var(--sp-3) var(--sp-4); background: var(--surface-2); color: var(--text-soft); font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.list-table td { padding: var(--sp-3) var(--sp-4); border-top: 1px solid var(--line); vertical-align: top; }
+.list-table th.list-say, .list-table td.list-say { width: 1%; padding-left: 0; white-space: nowrap; }
+.list-pl { display: block; font-size: var(--fs-sm); }
+.list-info { font-size: var(--fs-sm); }
+.list-info > span { display: block; }
+.list-ex { display: block; }
+.list-none { text-align: center; }
+.art--der { color: var(--link); }
+.art--die { color: var(--danger-text); }
+.art--das { color: var(--success-text); }
+.list-hint { font-size: var(--fs-sm); }
+
+/* Hidden column: blurred until the cell is touched */
+.list-table td.is-hidden { cursor: pointer; }
+.list-table td.is-hidden .list-in { display: block; filter: blur(7px); user-select: none; -webkit-user-select: none; }
+.list-table td[tabindex]:focus-visible { outline-offset: -3px; }
+
+/* Phone: each row becomes a card (term + listen button, definition, infos); thead stays for screen readers */
+@media (max-width: 599px) {
+  .list-tools .input { flex: 1 1 100%; max-width: none; }
+  .list-wrap { overflow-x: visible; }
+  .list-table, .list-table tbody { display: block; min-width: 0; }
+  .list-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .list-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-1) var(--sp-2); padding: var(--sp-3) var(--sp-4); border-top: 1px solid var(--line); }
+  .list-table tr:first-child { border-top: 0; }
+  .list-table td, .list-table td.list-say { display: block; min-width: 0; padding: 0; border: 0; width: auto; overflow-wrap: anywhere; }
+  .list-table td.list-term { grid-column: 1; grid-row: 1; }
+  .list-table td.list-say { grid-column: 2; grid-row: 1; margin: calc(-1 * var(--sp-2)) calc(-1 * var(--sp-2)) 0 0; }
+  .list-table td.list-def { grid-column: 1 / -1; grid-row: 2; }
+  .list-table td.list-info { grid-column: 1 / -1; grid-row: 3; font-size: var(--fs-xs); }
+  .list-table td.list-info:empty { display: none; }
+  .list-table td.list-none { grid-column: 1 / -1; grid-row: auto; padding: var(--sp-3) 0; }
+  .list-table td.is-hidden { padding: var(--sp-1) 0; margin: calc(-1 * var(--sp-1)) 0; } /* bigger tap area */
+}
+@media (pointer: coarse) {
+  .list-page .chip { min-height: 44px; }
+  .list-table .speak-btn { min-width: 44px; min-height: 44px; }
+}

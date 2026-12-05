@@ -1,0 +1,14 @@
+/* "Le bon mot" page: one question, a column of full-width answer buttons. Reuses .exam-opt for the colours. */
+.quiz-panel { display: flex; flex-direction: column; gap: var(--sp-4); min-width: 0; }
+.quiz-top { display: flex; justify-content: space-between; gap: var(--sp-3); font-size: var(--fs-sm); font-weight: 700; font-variant-numeric: tabular-nums; }
+.quiz-q { font-size: var(--fs-lg); line-height: 1.4; }
+.quiz-opts { display: flex; flex-direction: column; gap: var(--sp-2); }
+.quiz-opt { display: flex; align-items: center; gap: var(--sp-3); width: 100%; min-height: 48px; font-size: var(--fs-md); }
+.quiz-key { flex: none; min-width: 1.6em; color: var(--text-soft); font-size: var(--fs-xs); font-weight: 800; text-align: center; }
+.quiz-opt[data-state] .quiz-key { color: inherit; }
+.quiz-opt[data-state="wrong"] { animation: quiz-shake 0.35s ease; }
+.quiz-feedback b { font-weight: 800; }
+.quiz-next { align-self: flex-start; }
+.quiz-next[hidden] { display: none; }
+@keyframes quiz-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { .quiz-opt[data-state="wrong"] { animation: none; } }

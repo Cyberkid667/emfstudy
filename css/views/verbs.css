@@ -1,0 +1,4 @@
+/* Conjugaison (js/views/verbs.js). Rows and hint reuse .exam-row / .exam-hint (exam.css); blanks and panel come from cloze.css. */
+.verbs-list { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
+.verbs-list .exam-row:last-child { padding-bottom: 0; border-bottom: 0; }
+.verbs-list .cloze { line-height: 2.3; overflow-wrap: anywhere; }

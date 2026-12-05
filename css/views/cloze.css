@@ -1,0 +1,43 @@
+/* Fill-in-the-blank text: shared classes (.bank .chip .cloze .bw .blank .fix .charbar .ok .bad .result) + the page. Loaded on every page, so keep selectors specific. */
+.cloze-kicker { margin-bottom: var(--sp-1); color: var(--text-soft); font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.cloze-panel { display: flex; flex-direction: column; gap: var(--sp-4); min-width: 0; }
+.cloze-title { font-size: var(--fs-lg); font-weight: 800; line-height: 1.3; }
+.cloze-actions { margin-top: var(--sp-1); }
+
+/* Word bank: the global .chip is a round toggle, here it is a small tile */
+.bank { display: flex; flex-wrap: wrap; gap: var(--sp-2); padding: var(--sp-3); border-radius: var(--r); background: var(--surface-2); }
+.bank .chip { min-height: 40px; padding: 0 12px; border-radius: var(--r-sm); font-size: var(--fs-md); transition: opacity 0.2s, transform 0.12s, border-color 0.15s; }
+.bank .chip { max-width: 100%; padding-top: 4px; padding-bottom: 4px; text-align: left; overflow-wrap: anywhere; }
+.bank .chip:active { transform: scale(0.94); }
+.bank .chip.used { opacity: 0.35; text-decoration: line-through; }
+
+/* Text with blanks */
+.cloze { font-size: 1.0625rem; line-height: 2.5; }
+.bw { display: inline-flex; flex-direction: column; vertical-align: baseline; line-height: 1.2; }
+.blank {
+  min-width: 4ch; max-width: calc(100vw - 96px); min-height: 36px; padding: 2px 6px;
+  border: 0; border-bottom: 2px dashed var(--text-soft); border-radius: 6px 6px 0 0; background: var(--surface-2);
+  color: var(--text); font-size: 16px; font-weight: 700; text-align: center; -webkit-appearance: none; appearance: none;
+}
+.blank:focus { outline: 0; border-bottom: 2px solid var(--primary); background: var(--primary-soft); }
+.blank.ok { border-bottom: 2px solid var(--success); background: var(--success-soft); color: var(--success-text); }
+.blank.bad { border-bottom: 2px solid var(--danger); background: var(--danger-soft); color: var(--danger-text); text-decoration: line-through; }
+.blank.pop { animation: pop 0.3s var(--ease); }
+.fix { max-width: calc(100vw - 96px); color: var(--success-text); font-size: var(--fs-xs); font-weight: 700; line-height: 1.3; text-align: center; overflow-wrap: anywhere; }
+@media (pointer: coarse), (max-width: 600px) { .blank { min-height: 40px; } }
+
+/* Special characters */
+.charbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.charbar-label { color: var(--text-soft); font-size: var(--fs-xs); font-weight: 700; }
+.charkey {
+  width: 44px; min-height: 40px; border: 2px solid var(--line); border-radius: var(--r-sm); background: var(--surface);
+  color: var(--text); font-size: 1.0625rem; font-weight: 700; cursor: pointer;
+}
+@media (hover: hover) { .charkey:hover { border-color: var(--text-soft); } }
+.charkey:active { transform: scale(0.94); }
+.charkey, .bank .chip { -webkit-tap-highlight-color: transparent; }
+@media (pointer: coarse) { .charkey, .bank .chip { min-height: 44px; } .blank { scroll-margin-top: calc(96px + env(safe-area-inset-top, 0px)); } }
+
+/* Score line */
+.result { min-height: 1.5em; font-size: var(--fs-lg); font-weight: 800; }
+.result--good { color: var(--success-text); }

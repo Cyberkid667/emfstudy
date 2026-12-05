@@ -1,0 +1,67 @@
+/* Classic flashcard mode. */
+.fc-head { display: flex; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-3); }
+.fc-title { flex: 1; min-width: 0; font-size: var(--fs-lg); font-weight: 700; }
+.fc-count { font-size: var(--fs-lg); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fc-line { height: 8px; margin-bottom: var(--sp-4); overflow: hidden; border-radius: var(--r-pill); background: var(--fresh); }
+.fc-line > span { display: block; height: 100%; border-radius: inherit; background: var(--primary); transition: width 0.3s var(--ease); }
+.fc-opts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-4); margin-bottom: var(--sp-4); }
+.fc-opts-label { align-self: center; font-size: var(--fs-sm); font-weight: 700; color: var(--text-soft); }
+.fc .chip:disabled { opacity: 0.5; cursor: not-allowed; }
+.fc-hint { margin: calc(-1 * var(--sp-2)) 0 var(--sp-4); }
+
+.fc { overflow-x: clip; } /* a card flying out must not widen the page */
+.fc-stage { position: relative; perspective: 1400px; }
+.fc-card {
+  display: block; width: 100%; height: clamp(260px, calc(100vh - 430px), 440px); height: clamp(260px, calc(100svh - 430px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), 440px); padding: 0; border: 0; border-radius: var(--r-lg);
+  background: none; color: inherit; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: pan-y;
+}
+.fc-inner { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.55s var(--ease); }
+.fc-card.is-flipped .fc-inner { transform: rotateY(180deg); }
+.fc-card.is-instant .fc-inner { transition: none; }
+.fc-face {
+  position: absolute; inset: 0; display: flex; flex-direction: column; padding: 52px var(--sp-5) var(--sp-5);
+  border: 2px solid var(--line-strong); border-radius: var(--r-lg); background: var(--surface); box-shadow: 0 5px 0 var(--press);
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+}
+.fc-face--back { background: var(--accent-soft); transform: rotateY(180deg); }
+.fc-tag { position: absolute; top: 16px; left: 20px; font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-soft); }
+.fc-text {
+  display: block; min-height: 0; max-width: 100%; max-height: 100%; margin: auto; overflow-y: auto;
+  font-size: var(--fc-fs, var(--fs-study)); font-weight: 500; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.fc-text--empty { color: var(--text-soft); font-style: italic; }
+/* Rich extras under the term: kind pill, plural / forms, examples (left bar like the reference cards) */
+.fc-info { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: none; max-height: 45%; overflow-y: auto; margin: var(--sp-3) 0 auto; font-size: var(--fs-md); line-height: 1.35; }
+.fc-info[hidden] { display: none; }
+.fc-text, .fc-info { touch-action: pan-y; } /* scrollers inside the card: keep horizontal drags for the swipe */
+.fc-text:has(+ .fc-info:not([hidden])) { margin-bottom: 0; }
+.fc-kind { padding: 2px 8px; border-radius: 6px; background: var(--surface-2); font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-soft); }
+.fc-extra { font-weight: 700; color: var(--text-soft); }
+.fc-ex { display: flex; flex-direction: column; gap: 4px; align-self: stretch; margin-top: 4px; text-align: left; font-style: italic; }
+.fc-ex-item { display: block; padding-left: 12px; border-left: 2px solid var(--line-strong); }
+.fc-star { position: absolute; top: 10px; right: 10px; z-index: 2; color: var(--text-soft); }
+.fc-star .icon { width: 1.6em; height: 1.6em; }
+
+.fc-nav { display: flex; gap: var(--sp-3); margin-top: var(--sp-5); }
+.fc-nav .btn { flex: 1; min-width: 0; padding: 0 12px; }
+@media (max-width: 420px) { .fc-nav .btn { font-size: var(--fs-md); gap: 6px; } }
+.fc-keys { display: none; margin-top: var(--sp-4); font-size: var(--fs-sm); color: var(--text-soft); text-align: center; }
+@media (hover: hover) and (pointer: fine) { .fc-keys { display: block; } }
+
+.fc-touch-hint { margin-top: var(--sp-3); font-size: var(--fs-sm); color: var(--text-soft); text-align: center; }
+@media (hover: hover) and (pointer: fine) { .fc-touch-hint { display: none; } }
+
+.fc-end { display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); padding: var(--sp-6) var(--sp-5); text-align: center; }
+.fc-end-img { width: 96px; height: 96px; border-radius: 22px; }
+.fc-end-title { font-size: var(--fs-2xl); font-weight: 800; line-height: 1.15; }
+.fc-end-actions .btn { padding: 0 12px; white-space: normal; text-align: center; }
+.fc-end-actions { display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-3); width: min(100%, 360px); margin-top: var(--sp-3); }
+
+@media (prefers-reduced-motion: reduce) {
+  .fc-inner, .fc-card.is-flipped .fc-inner { transform: none; }
+  .fc-face { backface-visibility: visible; -webkit-backface-visibility: visible; transition: opacity 0.2s !important; }
+  .fc-face--back { opacity: 0; pointer-events: none; transform: none; }
+  .fc-card.is-flipped .fc-face--front { opacity: 0; }
+  .fc-card.is-flipped .fc-face--back { opacity: 1; }
+}
+.fc-speak { position: absolute; top: 14px; right: 54px; z-index: 2; color: var(--text-soft); }

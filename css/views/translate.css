@@ -1,0 +1,15 @@
+/* Traduction (js/views/translate.js). Kicker, charbar and .result come from cloze.css; .input from app.css. */
+.tr-panel { display: flex; flex-direction: column; gap: var(--sp-4); min-width: 0; }
+.tr-def { font-size: var(--fs-study); font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+.tr-kind { font-size: var(--fs-sm); }
+.tr-in { min-height: 48px; font-size: 16px; }
+.tr-in.ok { border-color: var(--success); background: var(--success-soft); }
+.tr-in.half { border-color: #f08a24; background: rgba(240, 138, 36, 0.16); }
+.tr-in.bad { border-color: var(--danger); background: var(--danger-soft); }
+.tr-actions { gap: var(--sp-3); }
+.tr-fb { min-height: 1.5em; font-weight: 700; overflow-wrap: anywhere; }
+.tr-fb[data-state="right"] { color: var(--success-text); }
+.tr-fb[data-state="half"] { color: #b45309; }
+[data-theme="dark"] .tr-fb[data-state="half"] { color: #ffa24d; }
+.tr-fb[data-state="wrong"] { color: var(--danger-text); }
+.tr-score { color: var(--text-soft); font-variant-numeric: tabular-nums; }
