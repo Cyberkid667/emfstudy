@@ -82,7 +82,7 @@ EMF.views.ai = function (root) {
     busy(true);
     try {
       await ai.test({ signal: c.signal });
-      if (!c.signal.aborted) say("Ça marche ! Ta clé fonctionne.", "ok");
+      if (!c.signal.aborted) say("Ça marche\u00a0! Ta clé fonctionne.", "ok");
     } catch (e) {
       if (!c.signal.aborted) say(errText(e), "err");
     }
@@ -92,7 +92,7 @@ EMF.views.ai = function (root) {
   }
   // Erases the keys of both providers: on a shared computer no key may stay behind (the chosen provider is kept).
   async function erase() {
-    if (!await ui.confirm({ title: "Effacer ta clé ?", message: "Tes clés (Claude et Gemini) seront effacées de ce navigateur.", confirmLabel: "Effacer", danger: true })) return;
+    if (!await ui.confirm({ title: "Effacer ta clé\u00a0?", message: "Tes clés (Claude et Gemini) seront effacées de ce navigateur.", confirmLabel: "Effacer", danger: true })) return;
     stop();
     busy(false);
     const id = prov().id;

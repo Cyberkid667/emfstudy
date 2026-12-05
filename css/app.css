@@ -40,6 +40,8 @@ OVERLAYS   .dialog (.dialog-title .dialog-text .dialog-actions)   (all built by 
            .toast-zone > .toast.toast--ok|--error > .toast-icon .toast-text .toast-action? .toast-close?  (.is-leaving = exit animation)
 BUSY       .spinner (1em ring, EMF.ui.spinner)  .btn.is-busy (EMF.ui.busy: disabled but label stays readable)
 EMPTY      .empty > .empty-icon .empty-title .empty-text + action   (EMF.ui.emptyState)
+STUDY      .study-head > a.btn (close) + .study-text > (.study-title h1 + .study-sub) + .study-count + .study-bar > .study-bar-fill
+           (EMF.ui.studyHead: header shared by the study modes)
 UTILITIES  .muted .sr-only .truncate .kbd .icon (inline svg, 1.25em)
 */
 
@@ -354,6 +356,16 @@ img, svg { display: block; }
 .empty-title { font-size: var(--fs-xl); font-weight: 700; letter-spacing: -0.01em; }
 .empty-text { max-width: 42ch; color: var(--text-soft); }
 .empty .btn { margin-top: var(--sp-3); }
+
+/* Study header: close button, mode name over the set title, counter, thin bar across the whole width */
+.study-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sp-2) var(--sp-3); }
+.study-head > .btn { margin-left: calc(-1 * var(--sp-2)); } /* the cross lines up with the page edge */
+.study-text { min-width: 0; }
+.study-title { font-size: var(--fs-lg); font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
+.study-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-sm); line-height: 1.35; color: var(--text-soft); }
+.study-count { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.study-bar { grid-column: 1 / -1; height: 4px; overflow: hidden; border-radius: var(--r-pill); background: var(--track); }
+.study-bar-fill { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--primary); transition: width var(--dur-4) var(--ease-out); }
 
 /* Utilities */
 .muted { color: var(--text-soft); }

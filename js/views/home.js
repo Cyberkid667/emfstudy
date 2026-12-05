@@ -35,7 +35,7 @@ EMF.views.home = function (root, params) {
 
   async function removeSet(s) {
     const ok = await ui.confirm({
-      title: "Supprimer ce jeu ?", danger: true, confirmLabel: "Supprimer",
+      title: "Supprimer ce jeu\u00a0?", danger: true, confirmLabel: "Supprimer",
       message: `« ${s.title} » et ses ${plural(s.cards.length, "carte", "cartes")} seront supprimés.`,
     });
     if (!ok) return;
@@ -55,7 +55,7 @@ EMF.views.home = function (root, params) {
 
   async function removeFolder(f) {
     const ok = await ui.confirm({
-      title: "Supprimer ce dossier ?", danger: true, confirmLabel: "Supprimer le dossier",
+      title: "Supprimer ce dossier\u00a0?", danger: true, confirmLabel: "Supprimer le dossier",
       message: `Le dossier « ${f.name} » sera supprimé. Ses jeux de cartes ne sont pas supprimés : ils retournent dans la bibliothèque.`,
     });
     if (!ok) return;

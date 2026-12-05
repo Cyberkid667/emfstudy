@@ -19,6 +19,9 @@
    busy(btn, on) -> btn                                         on: .is-busy, aria-busy, disabled, spinner first; off: restores disabled
    progressBar(progress) -> .progress element (from EMF.store.progress())
    emptyState({ icon, title, text, action }) -> .empty element (action = optional element)
+   studyHead({ mode, title, back, exitLabel }) -> { el, set(done, total) }   header of the study modes: 44px close link to back
+       (aria-label exitLabel), h1 = mode name + set title (one truncated line), counter "7 / 24", thin progressbar under it.
+       set() updates counter, bar width and aria values. Styles: .study-head in css/app.css
    go(hash)                                                     location.hash = hash */
 (function () {
   function h(tag, props, ...children) {
@@ -179,7 +182,7 @@
     return new Promise(resolve => {
       let d;
       const form = h("form", null,
-        h("h2", { class: "dialog-title", text: title || "Tu es sûr ?" }),
+        h("h2", { class: "dialog-title", text: title || "Tu es sûr\u00a0?" }),
         message && h("p", { class: "dialog-text", text: message }),
         actions(() => d, confirmLabel, danger));
       d = openDialog(form, v => resolve(v === "ok"));
@@ -276,6 +279,24 @@
       action);
   }
 
+  // Shared by the study modes. The counter is hidden from screen readers: the progressbar says the same ("7 sur 24").
+  function studyHead({ mode, title, back, exitLabel = "Quitter" } = {}) {
+    const count = h("span", { class: "study-count", "aria-hidden": "true" }), fill = h("span", { class: "study-bar-fill" });
+    const bar = h("div", { class: "study-bar", role: "progressbar", "aria-label": "Avancement", "aria-valuemin": 0 }, fill);
+    const el = h("header", { class: "study-head" },
+      h("a", { class: "btn btn--ghost btn--icon", href: back, "aria-label": exitLabel, title: exitLabel }, icon("close")),
+      h("div", { class: "study-text" }, h("h1", { class: "study-title", text: mode }), title && h("p", { class: "study-sub", text: title })),
+      count, bar);
+    function set(done, total) {
+      count.textContent = done + " / " + total;
+      fill.style.width = (total ? (100 * done) / total : 0) + "%";
+      bar.setAttribute("aria-valuemax", total);
+      bar.setAttribute("aria-valuenow", done);
+      bar.setAttribute("aria-valuetext", done + " sur " + total);
+    }
+    return { el, set };
+  }
+
   const spinner = label => h("span", label ? { class: "spinner", role: "status", "aria-label": label } : { class: "spinner", "aria-hidden": "true" });
   const busyState = new WeakMap(); // btn -> { was (disabled before), sp (spinner) }
   function busy(btn, on) {
@@ -302,5 +323,5 @@
   // Short facts side by side, each in its own pill: no separator sign between them.
   const tags = (items, cls) => h("p", { class: "tags" + (cls ? " " + cls : "") }, items.filter(Boolean).map(t => h("span", { class: "badge", text: t })));
 
-  EMF.ui = { h, icon, toast, confirm, prompt, labelDialog, menu, spinner, busy, progressBar, emptyState, tags, commas, go: hash => { location.hash = hash; } };
+  EMF.ui = { h, icon, toast, confirm, prompt, labelDialog, menu, spinner, busy, progressBar, emptyState, studyHead, tags, commas, go: hash => { location.hash = hash; } };
 })();

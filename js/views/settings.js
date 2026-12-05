@@ -31,7 +31,7 @@ EMF.views.settings = function (root) {
 
   async function erase() {
     if (!await ui.confirm({
-      title: "Tout effacer ?",
+      title: "Tout effacer\u00a0?",
       message: "Tes jeux, tes dossiers, ta progression, tes réglages et ta clé d'IA seront effacés de cet appareil. Tu ne pourras pas les récupérer, sauf avec une sauvegarde.",
       confirmLabel: "Tout effacer", danger: true,
     })) return;

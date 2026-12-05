@@ -39,7 +39,7 @@ EMF.views.cloze = function (root, params) {
   }
   function check() {
     const ok = ex.gradeItems(items), all = ok === items.length;
-    result.textContent = ok + " / " + items.length + (all ? ", parfait !" : " juste");
+    result.textContent = ok + " / " + items.length + (all ? ", parfait\u00a0!" : " juste");
     result.className = "result" + (all ? " result--good" : "");
   }
 

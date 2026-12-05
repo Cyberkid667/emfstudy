@@ -43,7 +43,7 @@
     const ai = EMF.ai, hasKey = ai.ready();
     const files = [], urls = new Map(); // File -> object URL of its thumbnail
     let ctrl = null, collect = null, title = ""; // ctrl: running analysis; collect: review step's card reader
-    const want = direct && choice("Que veux-tu créer ?", "photo-want", [["Les trois", "trois"], ["Cartes", "cartes"], ["Texte à trous", "trous"], ["Examen blanc", "examen"]], "trois", () => {});
+    const want = direct && choice("Que veux-tu créer\u00a0?", "photo-want", [["Les trois", "trois"], ["Cartes", "cartes"], ["Texte à trous", "trous"], ["Examen blanc", "examen"]], "trois", () => {});
     const titleIn = direct && h("input", { id: "photo-title", class: "input", type: "text", maxlength: 120, autocomplete: "off" });
     const form = h("form", { method: "dialog", onsubmit: e => {
       if (!collect) return e.preventDefault();
@@ -53,7 +53,7 @@
     // Annuler stops a running analysis (photos kept); at the review step it asks first, the suggested cards cost an AI call.
     const cancel = async () => {
       if (ctrl) return ctrl.abort();
-      if (collect && !await ui.confirm({ title: "Abandonner ces cartes ?", message: direct ? "Les cartes proposées par l'IA ne seront pas enregistrées." : "Les cartes proposées par l'IA ne seront pas ajoutées à ton jeu.", confirmLabel: "Abandonner", danger: true })) return;
+      if (collect && !await ui.confirm({ title: "Abandonner ces cartes\u00a0?", message: direct ? "Les cartes proposées par l'IA ne seront pas enregistrées." : "Les cartes proposées par l'IA ne seront pas ajoutées à ton jeu.", confirmLabel: "Abandonner", danger: true })) return;
       d.close("cancel");
     };
     const cancelBtn = h("button", { type: "button", class: "btn btn--ghost", onclick: cancel }, "Annuler");

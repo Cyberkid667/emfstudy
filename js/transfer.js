@@ -114,7 +114,7 @@
     const incoming = d.data && Array.isArray(d.data.sets) ? d.data.sets.length : 0;
     const when = new Date(d.exportedAt);
     const ok = await ui.confirm({
-      title: "Restaurer la sauvegarde ?",
+      title: "Restaurer la sauvegarde\u00a0?",
       message: "Tout ce qui est sur cet appareil (jeux, dossiers, progression, réglages) sera effacé et remplacé par la sauvegarde" +
         (isNaN(when) ? "" : " du " + when.toLocaleDateString("fr-FR")) + ". Sur cet appareil : " + jeux(store.sets().length) +
         ". Dans la sauvegarde : " + jeux(incoming) + ". Tu ne pourras pas revenir en arrière.",

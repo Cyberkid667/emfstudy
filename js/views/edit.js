@@ -192,7 +192,7 @@
     // Leaving with unsaved changes: closing the tab (beforeunload), in-app links and Annuler (asked before navigating,
     // so a "stay" leaves no extra history entry), browser Back/Forward (hashchange guard below).
     // The hashchange listener is registered when this file loads, i.e. before the router's own, so it can hold the navigation back and ask first.
-    const ask = () => ui.confirm({ title: "Quitter sans enregistrer ?", message: "Les changements de cette page seront perdus.", confirmLabel: "Quitter", danger: true });
+    const ask = () => ui.confirm({ title: "Quitter sans enregistrer\u00a0?", message: "Les changements de cette page seront perdus.", confirmLabel: "Quitter", danger: true });
     const leave = target => {
       if (!dirty) return ui.go(target);
       ask().then(ok => { if (ok) { leaving = true; ui.go(target); } });

@@ -39,7 +39,7 @@ EMF.views.verbs = function (root, params) {
   }
   function check() {
     const ok = X.gradeItems(items), all = ok === items.length;
-    result.textContent = all ? items.length + " / " + items.length + ", parfait !" : ok + " / " + items.length + " juste";
+    result.textContent = all ? items.length + " / " + items.length + ", parfait\u00a0!" : ok + " / " + items.length + " juste";
     result.className = "result" + (all ? " result--good" : "");
   }
 

@@ -54,7 +54,7 @@ EMF.views.quiz = function (root, params) {
       if (j === a) b.dataset.state = "right"; else if (j === i) b.dataset.state = "wrong";
     });
     if (right) ok++;
-    feedback.replaceChildren(...(right ? ["Juste !"] : ["Non, c'est ", h("b", { lang, text: String(q.options[a]) }), "."]));
+    feedback.replaceChildren(...(right ? ["Juste\u00a0!"] : ["Non, c'est ", h("b", { lang, text: String(q.options[a]) }), "."]));
     feedback.className = "result quiz-feedback" + (right ? " result--good" : "");
     score.textContent = ok + " / " + (pos + 1);
     next.hidden = false; next.focus();

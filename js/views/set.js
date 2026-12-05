@@ -60,7 +60,7 @@ EMF.views.set = function (root, params) {
     const moreBtn = h("button", { type: "button", class: "btn btn--icon", "aria-label": "Plus d'actions", onclick: () => ui.menu(moreBtn, [
       EMF.transfer && { label: "Exporter le jeu", icon: "export", onclick: () => EMF.transfer.exportSet(id) }, {
       label: "Supprimer le jeu", icon: "trash", danger: true, onclick: async () => {
-        if (!await ui.confirm({ title: "Supprimer ce jeu ?", message: `« ${set.title} » et ses ${n} carte(s) seront supprimés.`, confirmLabel: "Supprimer", danger: true })) return;
+        if (!await ui.confirm({ title: "Supprimer ce jeu\u00a0?", message: `« ${set.title} » et ses ${n} carte(s) seront supprimés.`, confirmLabel: "Supprimer", danger: true })) return;
         const removed = store.deleteSet(id);
         if (removed) ui.toast("Jeu supprimé", { action: { label: "Annuler", onclick: () => store.restoreSet(removed) } });
         ui.go(back[0]);
@@ -91,7 +91,7 @@ EMF.views.set = function (root, params) {
           h("a", { class: "btn btn--primary set-go", href: base + ROUTES[adv.key] }, adv.label, ui.icon("arrow-right")),
           p.fresh < p.total && h("button", {
             type: "button", class: "btn btn--ghost btn--sm set-reset", dataset: { key: "reset" }, onclick: async () => {
-              if (!await ui.confirm({ title: "Réinitialiser la progression ?", message: "Toutes les cartes redeviennent nouvelles. Tes étoiles sont gardées.", confirmLabel: "Réinitialiser", danger: true })) return;
+              if (!await ui.confirm({ title: "Réinitialiser la progression\u00a0?", message: "Toutes les cartes redeviennent nouvelles. Tes étoiles sont gardées.", confirmLabel: "Réinitialiser", danger: true })) return;
               store.resetProgress(id);
               ui.toast("Progression réinitialisée");
             },
@@ -110,13 +110,13 @@ EMF.views.set = function (root, params) {
         h("div", { class: "set-modes set-modes--more" },
           mode("list", base + "/liste", "list", "Liste", "Cherche un mot, cache une colonne"),
           mode("translate", base + "/traduction", "translate", "Traduction", m.cards.length >= 2 ? "Écris le mot toi-même" : "Il faut au moins 2 cartes complètes", m.cards.length < 2),
-          mode("article", base + "/articles", "article", "Quel article ?", m.B ? m.B.arts.join(" / ") : "Il faut 4 noms avec leur article", !m.B),
+          mode("article", base + "/articles", "article", "Quel article\u00a0?", m.B ? m.B.arts.join(" / ") : "Il faut 4 noms avec leur article", !m.B),
           viaAI("verb", "/verbes", "verb", "Conjugaison", m.D, "Mets le verbe à la bonne forme", "Pas de verbe dans ce jeu"),
           viaAI("quiz", "/bon-mot", "quiz", "Le bon mot", m.C, "Choisis le mot qui manque", "Pas de question pour ce jeu"))),
       n > 0 && h("div", { class: "row set-ex-actions" },
         n >= 4 && !(ex && ex.quiz && ex.quiz.length) && h("button", { type: "button", class: "btn btn--sm", dataset: { key: "ex-exam" }, onclick: () => gen({ cloze: false, exam: true }, base + "/examen") }, ui.icon("ai"), "Compléter l'examen avec l'IA"),
         ex && h("button", { type: "button", class: "btn btn--ghost btn--sm", dataset: { key: "ex-redo" }, onclick: async () => {
-          if (!await ui.confirm({ title: "Recréer les exercices ?", message: "Les textes à trous et les questions d'examen actuels seront remplacés par de nouveaux, créés par ton IA.", confirmLabel: "Recréer" })) return;
+          if (!await ui.confirm({ title: "Recréer les exercices\u00a0?", message: "Les textes à trous et les questions d'examen actuels seront remplacés par de nouveaux, créés par ton IA.", confirmLabel: "Recréer" })) return;
           gen({ cloze: true, exam: true }, base, true);
         } }, ui.icon("reset"), "Recréer les exercices")),
       h("section", { class: "section" },

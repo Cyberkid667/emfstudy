@@ -1,4 +1,4 @@
-/* "Quel article ?" page of a set: endless one-noun-at-a-time drill, pick the right article. Material: exam.logic.material(set).B. */
+/* "Quel article\u00a0?" page of a set: endless one-noun-at-a-time drill, pick the right article. Material: exam.logic.material(set).B. */
 EMF.views.articles = function (root, params) {
   const { store, ui } = EMF, h = ui.h, id = params.id || params.setId;
   const set = store.set(id), setHref = "#/jeu/" + encodeURIComponent(id);
@@ -64,7 +64,7 @@ EMF.views.articles = function (root, params) {
   root.append(h("div", { class: "page page--study articles-page" },
     h("a", { class: "back-link", href: setHref }, ui.icon("back"), "Retour au jeu"),
     h("header", { class: "page-head" }, h("div", { class: "page-head-text" },
-      h("p", { class: "cloze-kicker", text: "Quel article ?" }),
+      h("p", { class: "cloze-kicker", text: "Quel article\u00a0?" }),
       h("h1", { class: "page-title", text: set.title }))),
     h("section", { class: "panel art-panel" },
       h("div", { class: "art-score" }, score, run),
