@@ -20,42 +20,89 @@ EMF.views.verbs = function (root, params) {
   document.title = "Conjugaison - " + set.title + " - EMFstudy";
   const lang = m.lang || null;
   const str = v => (typeof v === "string" ? v.trim() : "");
-  let items = [];
+  const smooth = () => (matchMedia("(prefers-reduced-motion: no-preference)").matches ? "smooth" : "auto");
+  let items = [], order = [], checked = false;
 
+  const head = ui.studyHead({ mode: "Conjugaison", title: set.title, back: setHref, exitLabel: "Quitter et revenir au jeu" });
   const list = h("div", { class: "verbs-list" });
   const bar = h("div");
-  const result = h("p", { class: "result", role: "status", "aria-live": "polite" });
+  const live = h("div", { class: "sr-only", role: "status", "aria-live": "polite" });
+  const scoreTitle = h("h2", { class: "cloze-score-title" }), scoreLine = h("p", { class: "cloze-score-line" });
+  const score = h("section", { class: "panel cloze-score", "aria-label": "Résultat", hidden: true },
+    h("span", { class: "cloze-score-icon" }, ui.icon("check")), h("div", { class: "cloze-score-text" }, scoreTitle, scoreLine));
+  const checkBtn = h("button", { type: "button", class: "btn btn--primary", onclick: () => check() }, ui.icon("check"), "Corriger");
+  const againBtn = h("button", { type: "button", class: "btn btn--ghost", onclick: () => reset() }, ui.icon("reset"), "Recommencer");
 
-  // Fresh shuffled order; each sentence's ___ becomes a blank.
-  function build() {
-    result.textContent = ""; result.className = "result";
-    const order = verbs.slice().sort(() => Math.random() - 0.5);
-    items = [];
+  const count = () => head.set(items.filter(it => it.inp.value.trim()).length, items.length);
+  list.addEventListener("input", count);
+  const shuffled = () => verbs.slice().sort(() => Math.random() - 0.5);
+
+  // Each sentence ___ becomes a blank, with its tense / person / infinitive as a label just above.
+  function paint(ord, values, done) {
+    order = ord; items = [];
     list.replaceChildren(...order.map((v, i) => {
       const p = h("p", { class: "cloze", lang });
-      items.push(...X.makeCloze(p, v.sentence.replace("___", "[" + v.answer + "]"), "vb" + i));
-      return h("div", { class: "exam-row" }, h("span", { class: "exam-hint", text: [ui.commas(str(v.hint)), str(v.infinitive)].filter(Boolean).join(", ") }), p);
+      const made = X.makeCloze(p, v.sentence.replace("___", "[" + v.answer + "]"), "vb" + i);
+      const tense = ui.commas(str(v.hint)), inf = str(v.infinitive), hid = "vb" + i + "-hint";
+      made.forEach(it => { if (tense || inf) { it.hid = hid; it.inp.setAttribute("aria-describedby", hid); } });
+      items.push(...made);
+      return h("div", { class: "verbs-row" },
+        h("div", { class: "verbs-head" },
+          h("span", { class: "verbs-num", "aria-hidden": "true", text: i + 1 }),
+          (tense || inf) && h("span", { class: "verbs-hint", id: hid },
+            tense && h("span", { class: "verbs-tense", lang, text: tense }),
+            inf && h("span", { class: "verbs-inf" }, "Infinitif\u00a0: ", h("b", { lang, text: inf })))),
+        p);
     }));
+    if (values) items.forEach((it, k) => { it.inp.value = values[k] || ""; it.inp.dispatchEvent(new Event("input")); });
+    checked = !!done;
+    if (done) showScore(false);
+    else { score.hidden = true; checkBtn.hidden = false; againBtn.className = "btn btn--ghost"; }
+    count();
   }
-  function check() {
-    const ok = X.gradeItems(items), all = ok === items.length;
-    result.textContent = all ? items.length + " / " + items.length + ", parfait\u00a0!" : ok + " / " + items.length + " juste";
-    result.className = "result" + (all ? " result--good" : "");
+  function showScore(fresh) {
+    const ok = X.gradeItems(items), n = items.length, all = ok === n;
+    // gradeItems replaces aria-describedby (mark and fix): the tense label is added back in front.
+    items.forEach(it => { if (it.hid) it.inp.setAttribute("aria-describedby", it.hid + " " + it.inp.getAttribute("aria-describedby")); });
+    scoreTitle.textContent = ok + " sur " + n;
+    scoreLine.textContent = all ? "Sans faute, bravo\u00a0!" : "La bonne réponse est écrite sous chaque case fausse.";
+    score.classList.toggle("cloze-score--perfect", all);
+    score.hidden = false; checkBtn.hidden = true; againBtn.className = "btn btn--primary";
+    if (!fresh) return;
+    live.textContent = "";
+    requestAnimationFrame(() => { live.textContent = "Résultat\u00a0: " + scoreTitle.textContent + ". " + scoreLine.textContent; });
+    againBtn.focus({ preventScroll: true }); // "Corriger" is gone: the focus must not fall to the page
+    score.scrollIntoView({ block: "start", behavior: smooth() });
+  }
+  async function check() {
+    const empty = items.filter(it => !it.inp.value.trim()), n = empty.length;
+    if (n && !(await ui.confirm({
+      title: n > 1 ? "Il reste " + n + " trous vides" : "Il reste 1 trou vide",
+      message: (n > 1 ? "Ils compteront" : "Il comptera") + " comme faux. Tu veux corriger quand même\u00a0?",
+      confirmLabel: "Corriger",
+    }))) { empty[0].inp.focus(); return; }
+    checked = true;
+    showScore(true);
+  }
+  // New shuffle; what was written can be brought back from the message.
+  function reset() {
+    const before = { order, values: items.map(it => it.inp.value), done: checked };
+    paint(shuffled());
+    if (before.done) head.el.scrollIntoView({ block: "start", behavior: smooth() });
+    if (before.done || before.values.some(v => v.trim())) {
+      ui.toast("Conjugaison remise à zéro.", { action: { label: "Annuler", onclick: () => paint(before.order, before.values, before.done) } });
+    }
   }
 
   X.charBar(bar, X.specialChars(verbs.map(v => v.answer)));
-  root.append(h("div", { class: "page page--study verbs-page" },
-    h("a", { class: "back-link", href: setHref }, ui.icon("back"), "Retour au jeu"),
-    h("header", { class: "page-head" }, h("div", { class: "page-head-text" },
-      h("p", { class: "cloze-kicker", text: "Conjugaison" }),
-      h("h1", { class: "page-title", text: set.title }))),
+  root.append(h("div", { class: "page page--study cloze-page verbs-page" },
+    head.el,
+    score,
     h("section", { class: "panel cloze-panel", dataset: { charscope: "" } },
-      h("p", { class: "muted", text: "Mets le verbe à la bonne forme. Le temps est indiqué au-dessus de chaque phrase." }),
-      list, bar,
-      h("div", { class: "row cloze-actions" },
-        h("button", { type: "button", class: "btn btn--primary", onclick: check }, ui.icon("check"), "Corriger"),
-        h("button", { type: "button", class: "btn btn--ghost", onclick: build }, ui.icon("reset"), "Recommencer")),
-      result)));
-  build();
+      h("p", { class: "muted", text: "Mets le verbe à la bonne forme. Le temps et le verbe sont indiqués au-dessus de chaque phrase." }),
+      list, bar),
+    h("div", { class: "cloze-foot" }, checkBtn, againBtn),
+    live));
+  paint(shuffled());
   return () => {};
 };

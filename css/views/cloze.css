@@ -1,43 +1,91 @@
-/* Fill-in-the-blank text: shared classes (.bank .chip .cloze .bw .blank .fix .charbar .ok .bad .result) + the page. Loaded on every page, so keep selectors specific. */
-.cloze-kicker { margin-bottom: var(--sp-1); color: var(--text-soft); font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+/* Fill-in-the-blank: shared classes (.bank .chip .cloze .bw .blank .bw-mark .fix .charbar .ok .bad .is-next, .cloze-panel)
+   used by Texte à trous, Conjugaison, Traduction (.charbar) and the exam, + the Texte à trous page (.cloze-page). Loaded on every page, so keep selectors specific. */
 .cloze-panel { display: flex; flex-direction: column; gap: var(--sp-4); min-width: 0; }
-.cloze-title { font-size: var(--fs-lg); font-weight: 800; line-height: 1.3; }
-.cloze-actions { margin-top: var(--sp-1); }
+.cloze-title { font-size: var(--fs-lg); font-weight: 800; line-height: 1.3; text-wrap: balance; }
 
 /* Word bank: the global .chip is a round toggle, here it is a small tile */
 .bank { display: flex; flex-wrap: wrap; gap: var(--sp-2); padding: var(--sp-3); border-radius: var(--r); background: var(--surface-2); }
-.bank .chip { min-height: 40px; padding: 0 12px; border-radius: var(--r-sm); font-size: var(--fs-md); transition: opacity 0.2s, transform 0.12s, border-color 0.15s; }
-.bank .chip { max-width: 100%; padding-top: 4px; padding-bottom: 4px; text-align: left; overflow-wrap: anywhere; }
+.bank .chip {
+  max-width: 100%; min-height: 40px; padding: 4px 12px; border-radius: var(--r-sm); font-size: var(--fs-md); text-align: left; overflow-wrap: anywhere;
+  transition: transform 0.12s, border-color 0.15s;
+}
+.bank .chip { position: relative; } /* holds its .sr-only text: without it the hidden text widens the page when the bank scrolls sideways */
 .bank .chip:active { transform: scale(0.94); }
-.bank .chip.used { opacity: 0.35; text-decoration: line-through; }
+/* A placed word: still readable, dashed and quiet, with a check (not by colour alone). */
+.chip-used { display: none; }
+.bank .chip.used { border-style: dashed; background: transparent; color: var(--text-faint); }
+.bank .chip.used .chip-used { display: block; }
 
 /* Text with blanks */
-.cloze { font-size: 1.0625rem; line-height: 2.5; }
-.bw { display: inline-flex; flex-direction: column; vertical-align: baseline; line-height: 1.2; }
+.cloze { font-size: var(--fs-body-lg); line-height: 2.5; }
+/* Blank wrapper: the input, its check / cross mark beside it once corrected, the fix under both */
+.bw { display: inline-grid; grid-template-columns: auto auto; align-items: center; justify-items: center; vertical-align: baseline; line-height: 1.2; }
+.bw > .blank { grid-area: 1 / 1; }
 .blank {
-  min-width: 4ch; max-width: calc(100vw - 96px); min-height: 36px; padding: 2px 6px;
+  min-width: 4ch; max-width: calc(100vw - 96px); min-height: 40px; padding: 2px 6px;
   border: 0; border-bottom: 2px dashed var(--text-soft); border-radius: 6px 6px 0 0; background: var(--surface-2);
-  color: var(--text); font-size: 16px; font-weight: 700; text-align: center; -webkit-appearance: none; appearance: none;
+  color: var(--text); font-size: max(16px, 1em); font-weight: 700; text-align: center; -webkit-appearance: none; appearance: none;
 }
-.blank:focus { outline: 0; border-bottom: 2px solid var(--primary); background: var(--primary-soft); }
+.blank:focus { border-bottom: 2px solid var(--primary); background: var(--primary-soft); } /* ring: global :focus-visible */
+/* The blank a word chip will fill */
+.blank.is-next { outline: 2px dashed var(--primary); outline-offset: 2px; }
+.blank.is-next:focus-visible { outline: 2px solid var(--focus); }
 .blank.ok { border-bottom: 2px solid var(--success); background: var(--success-soft); color: var(--success-text); }
-.blank.bad { border-bottom: 2px solid var(--danger); background: var(--danger-soft); color: var(--danger-text); text-decoration: line-through; }
-.blank.pop { animation: pop 0.3s var(--ease); }
-.fix { max-width: calc(100vw - 96px); color: var(--success-text); font-size: var(--fs-xs); font-weight: 700; line-height: 1.3; text-align: center; overflow-wrap: anywhere; }
-@media (pointer: coarse), (max-width: 600px) { .blank { min-height: 40px; } }
+.blank.bad { border-bottom: 2px solid var(--danger); background: var(--danger-soft); color: var(--danger-text); }
+.bw-mark {
+  grid-area: 1 / 2; display: grid; place-items: center; width: 20px; height: 20px; margin-left: 4px;
+  border-radius: 50%; background: var(--success); color: var(--on-success);
+}
+.bw-mark .icon { width: 12px; height: 12px; stroke-width: 3.5; }
+.blank.bad ~ .bw-mark { background: var(--danger); color: var(--on-danger); }
+.fix {
+  grid-area: 2 / 1 / 3 / 3; display: inline-flex; align-items: center; justify-content: center; gap: 2px; max-width: calc(100vw - 96px); margin-top: 3px; padding: 1px 6px;
+  border-radius: var(--r-xs); background: var(--success-soft); color: var(--success-text);
+  font-size: var(--fs-sm); font-weight: 700; line-height: 1.3; text-align: center; overflow-wrap: anywhere;
+}
+.fix .icon { width: 1em; height: 1em; stroke-width: 3; }
+@media (pointer: coarse), (max-width: 600px) { .blank { min-height: var(--tap); } .cloze { line-height: 2.75; } }
+@media (prefers-reduced-motion: no-preference) { .blank.pop { animation: pop 0.3s var(--ease); } }
 
 /* Special characters */
 .charbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
 .charbar-label { color: var(--text-soft); font-size: var(--fs-xs); font-weight: 700; }
 .charkey {
-  width: 44px; min-height: 40px; border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--surface);
-  color: var(--text); font-size: 1.0625rem; font-weight: 700; cursor: pointer;
+  width: var(--tap); min-height: 40px; border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--surface);
+  color: var(--text); font-size: var(--fs-body-lg); font-weight: 700; cursor: pointer;
 }
 @media (hover: hover) { .charkey:hover { border-color: var(--text-soft); } }
 .charkey:active { transform: scale(0.94); }
 .charkey, .bank .chip { -webkit-tap-highlight-color: transparent; }
-@media (pointer: coarse) { .charkey, .bank .chip { min-height: 44px; } .blank { scroll-margin-top: calc(96px + env(safe-area-inset-top, 0px)); } }
+@media (pointer: coarse) { .charkey, .bank .chip { min-height: var(--tap); } .blank { scroll-margin-top: calc(96px + env(safe-area-inset-top, 0px)); } }
 
-/* Score line */
-.result { min-height: 1.5em; font-size: var(--fs-lg); font-weight: 800; }
-.result--good { color: var(--success-text); }
+/* Texte à trous page: .study-head, text picker, score card, panel with the bank dock, sticky Corriger bar */
+.page.cloze-page { display: flex; flex-direction: column; gap: var(--sp-4); padding-top: var(--sp-4); }
+.cloze-score { display: flex; align-items: center; gap: var(--sp-4); scroll-margin-top: calc(var(--topbar-h) + var(--sp-4) + env(safe-area-inset-top, 0px)); }
+.cloze-score-icon { display: none; flex: none; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--success); color: var(--on-success); }
+.cloze-score-icon .icon { width: 26px; height: 26px; stroke-width: 3; }
+.cloze-score--perfect { border-color: var(--success); background: var(--success-soft); }
+.cloze-score--perfect .cloze-score-icon { display: grid; }
+.cloze-score-text { min-width: 0; }
+.cloze-score-title { font-size: var(--fs-2xl); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
+.cloze-score-line { color: var(--text-soft); text-wrap: balance; }
+.cloze-score--perfect .cloze-score-line { color: var(--success-text); font-weight: 600; }
+.cloze-dock { min-width: 0; }
+.cloze-foot {
+  position: sticky; bottom: calc(var(--sp-3) + env(safe-area-inset-bottom, 0px)); z-index: 5; display: flex; gap: var(--sp-2); padding: var(--sp-2);
+  border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-2);
+}
+.cloze-foot .btn { flex: 1 1 auto; }
+:root:has(.cloze-foot) { --toast-lift: 72px; } /* toasts above the bar */
+.cloze-page .blank { scroll-margin-bottom: 96px; }
+/* Phones: the bank sticks under the top bar as one row that scrolls sideways (at the visible top when the keyboard pans the page). */
+@media (max-width: 600px), (pointer: coarse) {
+  .cloze-dock {
+    position: sticky; top: max(calc(var(--topbar-h) + env(safe-area-inset-top, 0px)), var(--vv-top, 0px)); z-index: 4;
+    border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow-2);
+  }
+  .cloze-dock .bank { flex-wrap: nowrap; overflow-x: auto; padding: var(--sp-2); background: none; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .cloze-dock .bank::-webkit-scrollbar { display: none; }
+  .cloze-dock .bank .chip { flex: none; max-width: none; white-space: nowrap; }
+  .cloze-page .blank { scroll-margin-top: calc(var(--topbar-h) + 84px + env(safe-area-inset-top, 0px)); }
+}

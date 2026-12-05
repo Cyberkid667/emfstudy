@@ -1,14 +1,47 @@
-/* Traduction (js/views/translate.js). Kicker, charbar and .result come from cloze.css; .input from app.css. */
+/* Traduction (js/views/translate.js): header = .study-head, one card in a panel (score on top, field, reserved feedback box, buttons), end screen. Charbar comes from cloze.css; .input from app.css. */
+.page.translate-page { padding-top: var(--sp-4); }
+.tr-play { margin-top: var(--sp-4); min-width: 0; }
 .tr-panel { display: flex; flex-direction: column; gap: var(--sp-4); min-width: 0; }
-.tr-def { font-size: var(--fs-study); font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+.tr-score { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); padding-bottom: var(--sp-3); border-bottom: 1px solid var(--line); }
+.tr-score-label { color: var(--text-soft); font-size: var(--fs-sm); font-weight: 600; }
+.tr-score-val { font-size: var(--fs-xl); font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.tr-def { font-size: var(--fs-study); font-weight: 800; line-height: 1.25; text-wrap: balance; overflow-wrap: anywhere; }
 .tr-kind { font-size: var(--fs-sm); }
 .tr-in { min-height: 48px; font-size: 16px; }
-.tr-in.ok { border-color: var(--success); background: var(--success-soft); }
-.tr-in.half { border-color: var(--warn); background: var(--warn-soft); }
-.tr-in.bad { border-color: var(--danger); background: var(--danger-soft); }
-.tr-actions { gap: var(--sp-3); }
-.tr-fb { min-height: 1.5em; font-weight: 700; overflow-wrap: anywhere; }
-.tr-fb[data-state="right"] { color: var(--success-text); }
-.tr-fb[data-state="half"] { color: var(--warn-text); }
-.tr-fb[data-state="wrong"] { color: var(--danger-text); }
-.tr-score { color: var(--text-soft); font-variant-numeric: tabular-nums; }
+.tr-in[data-state="right"] { border-color: var(--success); background: var(--success-soft); }
+.tr-in[data-state="half"] { border-color: var(--warn); background: var(--warn-soft); }
+.tr-in[data-state="wrong"] { border-color: var(--danger); background: var(--danger-soft); }
+
+/* Feedback box: its height is always reserved (room for a lead line and a term line) so nothing jumps when the correction shows. */
+.tr-fb { display: flex; align-items: center; gap: var(--sp-3); min-height: 84px; padding: var(--sp-3) var(--sp-4); border: 1px solid transparent; border-radius: var(--r); overflow-wrap: anywhere; }
+.tr-fb:empty { padding-block: 0; }
+.tr-fb[data-state="right"] { border-color: var(--success); background: var(--success-soft); color: var(--success-text); }
+.tr-fb[data-state="half"] { border-color: var(--warn); background: var(--warn-soft); color: var(--warn-text); }
+.tr-fb[data-state="wrong"] { border-color: var(--danger); background: var(--danger-soft); color: var(--danger-text); }
+.tr-fb[data-state="hint"] { border-color: var(--line-strong); background: var(--surface-2); color: var(--text); }
+.tr-fb-icon { display: grid; flex: none; place-items: center; width: 32px; height: 32px; border: 2px solid currentColor; border-radius: 50%; }
+.tr-fb-icon .icon { width: 18px; height: 18px; stroke-width: 3; }
+.tr-fb-text { min-width: 0; font-weight: 700; line-height: 1.35; }
+.tr-fb-lead, .tr-fb-term { display: block; }
+.tr-fb-term { font-size: var(--fs-lg); font-weight: 800; line-height: 1.3; }
+
+.tr-actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+.tr-actions .btn--primary { flex: 1 1 200px; }
+
+/* End of the turn */
+.tr-end { display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); padding: var(--sp-6) var(--sp-5); text-align: center; }
+.tr-end[hidden] { display: none; }
+.tr-end-img { width: 96px; height: 96px; }
+.tr-end-title { font-size: var(--fs-display); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; }
+.tr-end-title:focus { outline: none; }
+.tr-end-line { max-width: 32ch; font-size: var(--fs-lg); text-wrap: balance; }
+.tr-end-actions { display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-3); width: min(100%, 360px); margin-top: var(--sp-3); }
+@media (max-width: 520px) {
+  .tr-actions { flex-direction: column; }
+  .tr-actions .btn { width: 100%; flex: none; }
+  .tr-end { padding: var(--sp-6) var(--sp-4) var(--sp-5); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tr-fb[data-state] { animation: rise 0.2s var(--ease); }
+  .tr-end { animation: pop 0.25s var(--ease); }
+}
