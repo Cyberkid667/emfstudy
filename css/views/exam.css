@@ -1,6 +1,9 @@
-/* Examen blanc (js/views/exam.js). Header reuses .learn-top; blanks, bank and char bar come from cloze.css. */
+/* Examen blanc (js/views/exam.js). Header = .study-head (app.css); verb labels reuse .verbs-head (verbs.css);
+   blanks, bank and char bar come from cloze.css; mascot sparks of a very good grade come from learn.css. */
+.page.exam { padding-top: var(--sp-4); }
+.exam-stage { margin-top: var(--sp-4); }
 .exam-stage, .exam-box { display: flex; flex-direction: column; gap: var(--sp-4); min-width: 0; }
-.exam-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: var(--fs-lg); font-weight: 800; }
+.exam-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: var(--fs-lg); font-weight: 800; line-height: 1.3; text-wrap: balance; }
 .exam-h small { color: var(--text-soft); font-size: var(--fs-xs); font-weight: 700; }
 .exam-actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
 
@@ -9,58 +12,96 @@
 .exam-list { margin: 0; padding-left: 20px; color: var(--text-soft); }
 .exam-list li { margin: 2px 0; }
 
-/* Sticky timer chip, under the sticky topbar; at the visible top (--vv-top, set by exam.js) when the iPhone keyboard pans the page. */
+/* Sticky bar (timer + links to the sections), under the sticky topbar; at the visible top (--vv-top, set by exam.js) when the iPhone keyboard pans the page. */
 .exam-bar {
-  position: sticky; top: max(calc(var(--topbar-h) + 8px + env(safe-area-inset-top, 0px)), calc(var(--vv-top, 0px) + 8px)); z-index: 5; align-self: flex-start; display: inline-flex; align-items: center; gap: var(--sp-2);
-  padding: 6px 16px; border: 1px solid var(--line-strong); border-radius: var(--r-pill); background: var(--ink); color: #fff;
-  box-shadow: var(--shadow-2);
+  position: sticky; top: max(calc(var(--topbar-h) + 8px + env(safe-area-inset-top, 0px)), calc(var(--vv-top, 0px) + 8px)); z-index: 5;
+  display: flex; align-items: center; gap: var(--sp-2); padding: 4px 4px 4px var(--sp-4);
+  border: 1px solid var(--line-strong); border-radius: var(--r-lg); background: var(--surface); color: var(--text); box-shadow: var(--shadow-2);
 }
+.exam-bar.is-low { border-color: var(--ink); background: var(--accent); color: var(--ink); } /* last 2 minutes (a message says it too) */
+.exam-bar.is-low :focus-visible { outline-color: var(--ink); }
 /* Phones: a focused field is not left under the top bar + timer. */
 @media (pointer: coarse) { .exam .input, .exam .blank { scroll-margin-top: calc(130px + env(safe-area-inset-top, 0px)); } }
-.exam-clock { font-size: var(--fs-xl); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.3; }
-.exam-clock.low { color: var(--accent); animation: exam-blink 1s steps(2) infinite; }
-@keyframes exam-blink { 50% { opacity: 0.55; } }
-@media (prefers-reduced-motion: reduce) { .exam-clock.low { animation: none; } }
+.exam-clock { margin-right: auto; font-size: var(--fs-xl); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.3; white-space: nowrap; }
+.exam-jump { display: flex; flex: 0 1 auto; min-width: 0; }
+/* 44 px wide, narrower only when 5 links do not fit (screens under ~345 px, larger text). */
+.exam-jump button {
+  display: grid; flex: 0 1 auto; place-items: center; width: var(--tap); min-width: 32px; height: var(--tap); padding: 0; border: 0; border-radius: var(--r-sm);
+  background: none; color: inherit; font-size: var(--fs-md); font-weight: 800; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.exam-jump button:active { background: var(--surface-2); }
+@media (hover: hover) { .exam-jump button:hover { background: var(--surface-2); } }
+.exam-bar.is-low .exam-jump button:hover, .exam-bar.is-low .exam-jump button:active { background: var(--accent-hover); }
 
-/* Sections and rows */
-.exam-sec { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
-.exam-row { display: flex; flex-direction: column; gap: 6px; padding-bottom: var(--sp-3); border-bottom: 1px solid var(--line); min-width: 0; }
-.exam-row:last-of-type { padding-bottom: 0; border-bottom: 0; }
+/* Sections and rows; a section reached from the bar lands under it. */
+.exam-sec { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; scroll-margin-top: calc(var(--topbar-h) + 72px + env(safe-area-inset-top, 0px)); }
+.exam-row { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.exam-row + .exam-row { padding-top: var(--sp-3); border-top: 1px solid var(--line); }
+.exam-row .cloze { overflow-wrap: anywhere; }
 .exam-q { font-weight: 700; overflow-wrap: anywhere; }
 .exam-num { margin-right: 6px; color: var(--text-soft); font-weight: 500; font-variant-numeric: tabular-nums; }
 .exam-tip { color: var(--text-soft); font-size: var(--fs-sm); font-weight: 400; }
-.exam-hint { color: var(--text-soft); font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
 .exam-title { font-weight: 700; }
-.exam-in { min-height: 44px; }
-.exam-in.ok { border-color: var(--success); background: var(--success-soft); }
-.exam-in.bad { border-color: var(--danger); background: var(--danger-soft); }
+.exam-in[data-state="right"] { border-color: var(--success); background: var(--success-soft); }
+.exam-in[data-state="half"] { border-color: var(--warn); background: var(--warn-soft); }
+.exam-in[data-state="wrong"], .exam-in[data-state="empty"] { border-color: var(--danger); background: var(--danger-soft); }
+.exam .blank.bad::placeholder { color: var(--danger-text); opacity: 1; font-style: italic; }
+/* Blank right but for an accent (D, E): orange + alert icon + "Presque, écris : …" (exam.js). */
+.exam .blank.half { border-bottom: 2px solid var(--warn); background: var(--warn-soft); color: var(--warn-text); }
+.exam .blank.half ~ .bw-mark { border: 1px solid var(--warn); background: var(--warn-soft); color: var(--warn-text); }
+.exam .blank.half ~ .fix { background: var(--warn-soft); color: var(--warn-text); }
+.exam .blank.half ~ .fix b { color: var(--text); }
+/* "Plus que 2 minutes" toast: neutral alert icon (green stays for right answers). */
+.toast.exam-toast .toast-icon { color: inherit; }
+
+/* Correction line: icon + words, the right answer in the text colour so it stays easy to read. */
 .exam-mark:empty { display: none; }
-.exam-mark { font-size: var(--fs-sm); font-weight: 700; overflow-wrap: anywhere; }
-.exam-mark[data-state="right"] { color: var(--success-text); }
-.exam-mark[data-state="half"] { color: var(--text); }
-.exam-mark[data-state="wrong"] { color: var(--danger-text); }
+.exam-mark {
+  display: flex; align-items: center; gap: var(--sp-2); padding: 6px var(--sp-3); border: 1px solid; border-radius: var(--r);
+  font-size: var(--fs-sm); font-weight: 700; line-height: 1.35; overflow-wrap: anywhere;
+}
+.exam-mark[data-state="right"] { border-color: var(--success); background: var(--success-soft); color: var(--success-text); }
+.exam-mark[data-state="half"] { border-color: var(--warn); background: var(--warn-soft); color: var(--warn-text); }
+.exam-mark[data-state="wrong"], .exam-mark[data-state="empty"] { border-color: var(--danger); background: var(--danger-soft); color: var(--danger-text); }
+.exam-mark b { color: var(--text); font-size: var(--fs-md); font-weight: 800; }
+.exam-mark-icon { display: grid; flex: none; place-items: center; width: 24px; height: 24px; border: 2px solid currentColor; border-radius: 50%; }
+.exam-mark-icon .icon { width: 14px; height: 14px; stroke-width: 3; }
 
 /* Article / word choices */
 .exam-opts { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .exam-opt {
-  min-height: 42px; max-width: 100%; padding: 6px 16px; border: 2px solid var(--line); border-radius: var(--r-sm);
-  background: var(--surface); color: var(--text); font-weight: 700; cursor: pointer; overflow-wrap: anywhere; text-align: left;
+  position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); max-width: 100%; padding: 6px 16px;
+  border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--surface); color: var(--text);
+  font-weight: 700; text-align: left; overflow-wrap: anywhere; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
-@media (hover: hover) { .exam-opt:not(:disabled):hover { border-color: var(--primary); background: var(--primary-soft); } } /* a tap would keep it and hide the picked state */
-@media (pointer: coarse) { .exam-opt { min-height: 44px; } }
+@media (hover: hover) { .exam-opt:not([aria-disabled]):not([aria-pressed="true"]):hover { border-color: var(--primary); background: var(--primary-soft); } } /* a tap would keep it and hide the picked state */
 .exam-opt[aria-pressed="true"] { border-color: var(--text); background: var(--text); color: var(--bg); }
-.exam-opt:disabled { cursor: default; }
-.exam-opt[data-state="right"] { border-color: var(--success); background: var(--success-soft); color: var(--success-text); }
-.exam-opt[data-state="wrong"] { border-color: var(--danger); background: var(--danger-soft); color: var(--danger-text); }
+.exam-opt[aria-disabled="true"] { cursor: default; }
+.exam-opt .icon { width: 1.1em; height: 1.1em; stroke-width: 3; }
+.exam-opt[data-state="right"] { border-color: var(--success); background: var(--success-soft); color: var(--success-text); box-shadow: inset 0 0 0 1px var(--success); }
+.exam-opt[data-state="answer"] { border-color: var(--success); border-style: dashed; background: var(--surface); color: var(--success-text); }
+.exam-opt[data-state="wrong"] { border-color: var(--danger); background: var(--danger-soft); color: var(--danger-text); box-shadow: inset 0 0 0 1px var(--danger); }
 
-/* Result */
+/* Result, on top of the corrected test */
 .exam-grade {
-  display: flex; flex-direction: column; gap: 6px; padding: var(--sp-5); border: 1px solid transparent; border-radius: var(--r-lg);
-  background: var(--accent); color: var(--ink); box-shadow: var(--shadow-2);
+  display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); padding: var(--sp-6) var(--sp-5); text-align: center;
+  scroll-margin-top: calc(var(--topbar-h) + var(--sp-4) + env(safe-area-inset-top, 0px));
 }
-.exam-grade-kicker { font-size: var(--fs-xs); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
-.exam-grade-kicker:focus { outline: none; }
-.exam-grade-note { font-size: 3.5rem; font-weight: 800; line-height: 1; }
-.exam-grade-rows { display: grid; gap: 2px; margin-top: 4px; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
-.exam-grade .exam-actions { margin-top: var(--sp-2); }
-.exam-grade .btn:not(.btn--primary) { background: #ffffff; color: var(--ink); }
+.exam-mascot { width: 96px; height: 96px; }
+.exam-grade-kicker { color: var(--text-soft); font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.exam-grade-title { font-size: var(--fs-display); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; }
+.exam-grade-line { max-width: 32ch; font-size: var(--fs-lg); text-wrap: balance; }
+.exam-grade-pts { color: var(--text-soft); }
+.exam-grade-pts b { color: var(--text); }
+.exam-grade-rows { width: min(100%, 360px); margin: 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; text-align: left; }
+.exam-grade-rows li { display: flex; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-2) 0; border-top: 1px solid var(--line); }
+.exam-grade-actions { display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-3); width: min(100%, 360px); margin-top: var(--sp-3); }
+
+@media (max-width: 520px) {
+  .exam-actions .btn { width: 100%; }
+  .exam-grade { padding: var(--sp-6) var(--sp-4) var(--sp-5); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .exam-grade { animation: pop 0.25s var(--ease); }
+  .exam-mark[data-state] { animation: rise 0.2s var(--ease); }
+}
