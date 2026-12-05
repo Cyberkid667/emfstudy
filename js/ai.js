@@ -8,7 +8,7 @@
    makeExercises(cards, { want: { cloze, exam }, title, signal }) -> Promise<{ lang, texts, quiz, verbs }>  (one text-only request)
    subscribe(fn) -> unsubscribe()   MAX_PHOTOS
    Cost (Claude only, from the usage the API returns): extractCards and makeExercises results, and the errors they throw, carry cost (USD, 0 if unknown);
-   spent() -> USD spent from this browser   price(usd) -> "6,2 ct" | "1,25 $"
+   spent() -> USD spent from this browser   resetSpent()   price(usd) -> "6,2 ct" | "1,25 $"
    Errors are { code, message }: message is a French sentence to show as is; it never contains the key, and the provider's
    text only as a short "Détail technique" on an HTTP 400. */
 (function () {
@@ -337,6 +337,7 @@
     },
     ready: () => !!cfg.keys[cfg.provider],
     spent,
+    resetSpent() { session = 0; try { localStorage.removeItem(COST_KEY); } catch (e) {} notify(); },
     price: v => (v >= 0.9995 ? v.toFixed(2).replace(".", ",") + " $" : (v * 100).toFixed(v < 0.01 ? 2 : 1).replace(".", ",") + " ct"),
 
     async test({ signal } = {}) {

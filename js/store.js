@@ -14,6 +14,9 @@
    resetProgress(setId)                     progress(setId) -> { total, fresh, learning, mastered, percent }
    settings() -> { theme: auto|light|dark, shuffle, starredOnly, frontSide: term|def }    setSetting(key, value)
    subscribe(fn) -> unsubscribe()   fn(kind): kind is "settings" when only a setting changed, undefined otherwise
+   backup() -> { app: "EMFstudy", kind: "sauvegarde", version: 1, exportedAt, data: deep copy of everything (no AI key) }
+   restore(backup) -> { sets, folders }   replaces ALL data (ids kept); same cleaning as start-up; throws Error("Ce fichier ...") and changes nothing when invalid
+   eraseAll()                               empty library + default settings (the example set does not come back)
    Limits: title 120, folder name 60, description/term/def 2000 chars, 2000 cards per set; cards with empty term AND def are dropped. */
 var EMF = (window.EMF = { views: {} });
 
@@ -52,51 +55,64 @@ var EMF = (window.EMF = { views: {} });
     return d;
   }
 
+  // Whole data object from localStorage (start-up) or from a backup file: both untrusted.
+  // null when the shape is wrong; otherwise a clean copy (known fields only, store limits, unique ids, ids kept).
+  // Idempotent on data the store wrote itself, so backup() -> restore() loses nothing.
+  function sanitize(d) {
+    const ok = d && typeof d === "object" && Array.isArray(d.folders) && Array.isArray(d.sets) &&
+      d.folders.every(f => f && typeof f.id === "string" && typeof f.name === "string") &&
+      d.sets.every(s => s && typeof s.id === "string" && typeof s.title === "string" && Array.isArray(s.cards) &&
+        s.cards.every(c => c && typeof c.id === "string" && typeof c.term === "string" && typeof c.def === "string" &&
+          c.stats && [0, 1, 2].includes(c.stats.level)));
+    if (!ok) return null;
+    const out = blank(), st = d.settings && typeof d.settings === "object" ? d.settings : {};
+    for (const k in DEFAULTS) if (CHOICES[k] ? CHOICES[k].includes(st[k]) : typeof st[k] === "boolean") out.settings[k] = st[k];
+    // A duplicate id would mix two items up: the later one gets a new id.
+    const uid = (seen, id) => { if (seen.has(id)) id = newId(); seen.add(id); return id; };
+    const folderIds = new Set(), setIds = new Set();
+    out.folders = d.folders.map(f => ({ id: uid(folderIds, f.id), name: str(f.name, 60) || "Nouveau dossier", createdAt: +f.createdAt || 0 }));
+    out.sets = d.sets.map(s => {
+      // Repairs what would hide a set (unknown folder) or break counters (missing stats fields).
+      const o = {
+        id: uid(setIds, s.id), title: str(s.title, 120) || "Sans titre", description: txt(s.description, 2000),
+        folderId: folderIds.has(s.folderId) ? s.folderId : null, createdAt: +s.createdAt || 0, updatedAt: +s.updatedAt || 0, cards: [],
+      };
+      const cardIds = new Set();
+      for (const c of s.cards) {
+        const term = str(c.term, 2000), def = str(c.def, 2000);
+        if (!term && !def) continue;
+        if (o.cards.length >= 2000) break;
+        const stats = freshStats();
+        for (const k in stats) if (typeof c.stats[k] === "number") stats[k] = c.stats[k];
+        const n = { id: uid(cardIds, c.id), term, def, starred: c.starred === true, stats };
+        const info = cleanInfo(c.info);
+        if (info) n.info = info;
+        o.cards.push(n);
+      }
+      const ex = cleanExercises(s.exercises);
+      if (ex) o.exercises = ex;
+      return o;
+    });
+    return out;
+  }
+
   function load() {
     let raw;
     try { raw = localStorage.getItem(KEY); } catch (e) { raw = null; }
     if (raw === null) { data = seed(); save(); return; }
-    try {
-      const d = JSON.parse(raw);
-      const ok = d && Array.isArray(d.folders) && Array.isArray(d.sets) &&
-        d.folders.every(f => f && typeof f.id === "string" && typeof f.name === "string") &&
-        d.sets.every(s => s && typeof s.id === "string" && typeof s.title === "string" && Array.isArray(s.cards) &&
-          s.cards.every(c => c && typeof c.id === "string" && typeof c.term === "string" && typeof c.def === "string" &&
-            c.stats && [0, 1, 2].includes(c.stats.level)));
-      if (ok) {
-        const st = d.settings && typeof d.settings === "object" ? d.settings : {};
-        d.settings = Object.assign({}, DEFAULTS);
-        for (const k in DEFAULTS) if (CHOICES[k] ? CHOICES[k].includes(st[k]) : typeof st[k] === "boolean") d.settings[k] = st[k];
-        // Repairs what would hide a set (unknown folder) or break counters (missing stats fields).
-        d.sets.forEach(s => {
-          if (!d.folders.some(f => f.id === s.folderId)) s.folderId = null;
-          s.updatedAt = +s.updatedAt || 0;
-          s.cards.forEach(c => {
-            const st = freshStats();
-            for (const k in st) if (typeof c.stats[k] === "number") st[k] = c.stats[k];
-            c.stats = st;
-            c.starred = c.starred === true;
-            const info = cleanInfo(c.info);
-            if (info) c.info = info; else delete c.info;
-          });
-          const ex = cleanExercises(s.exercises);
-          if (ex) s.exercises = ex; else delete s.exercises;
-        });
-        data = d;
-        return;
-      }
-    } catch (e) {}
-    data = blank();
+    try { data = sanitize(JSON.parse(raw)); } catch (e) { data = null; }
+    if (!data) data = blank();
   }
 
-  function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(data)); }
+  function save(quiet) {
+    try { localStorage.setItem(KEY, JSON.stringify(data)); return true; }
     catch (e) {
-      if (!warned) {
+      if (!warned && !quiet) {
         warned = true;
         // ui.js may not be loaded yet when this runs at startup.
         setTimeout(() => EMF.ui && EMF.ui.toast("Impossible d'enregistrer sur cet appareil : tes changements seront perdus en fermant la page."));
       }
+      return false;
     }
   }
 
@@ -258,6 +274,29 @@ var EMF = (window.EMF = { views: {} });
       if (CHOICES[key] ? !CHOICES[key].includes(value) : typeof value !== "boolean") return;
       data.settings[key] = value;
       commit("settings");
+    },
+
+    backup: () => ({ app: "EMFstudy", kind: "sauvegarde", version: 1, exportedAt: new Date().toISOString(), data: JSON.parse(JSON.stringify(data)) }),
+    restore(obj) {
+      const bad = "Ce fichier n'est pas une sauvegarde EMFstudy valide.";
+      if (!obj || obj.app !== "EMFstudy" || obj.kind !== "sauvegarde") throw new Error(bad);
+      if (typeof obj.version === "number" && obj.version > 1) throw new Error("Ce fichier vient d'une version plus récente d'EMFstudy : mets l'appli à jour avant de le restaurer.");
+      if (obj.version !== 1) throw new Error(bad);
+      // Everything is checked on a copy first: an invalid file leaves the current data untouched.
+      let d = null;
+      try { d = sanitize(JSON.parse(JSON.stringify(obj.data))); } catch (e) {}
+      if (!d) throw new Error(bad);
+      // A library too big for this device (quotas differ between browsers) must not look restored and vanish on reload.
+      const prev = data;
+      data = d;
+      if (!save(true)) { data = prev; throw new Error("Ce fichier est trop gros pour être enregistré sur cet appareil : rien n'a été changé."); }
+      commit();
+      return { sets: d.sets.length, folders: d.folders.length };
+    },
+    eraseAll() {
+      // Saved as an empty library (not removed), so the example set does not come back on reload.
+      data = blank();
+      commit();
     },
     subscribe(fn) {
       subs.push(fn);

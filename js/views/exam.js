@@ -225,19 +225,24 @@
       timer = setInterval(tick, 1000);
       tick();
       window.scrollTo(0, 0);
-      follow();
       const first = box.querySelector("input");
       if (first) first.focus({ preventScroll: true });
     }
 
     // iPhone with the keyboard open: the page pans inside the layout viewport and sticky bars slide off the top.
-    // --vv-top tells the timer where the visible top is (see .exam-bar).
-    const vv = window.visualViewport;
-    function follow() { if (vv && box) box.style.setProperty("--vv-top", Math.round(vv.offsetTop) + "px"); }
-    if (vv) { vv.addEventListener("scroll", follow); vv.addEventListener("resize", follow); }
+    // --vv-top tells the timer where the visible top is (see .exam-bar). Read on every frame: the viewport's own
+    // scroll events come late or not at all on iOS, and a stale value left the timer in the middle of the screen.
+    const vv = window.visualViewport, rootEl = document.documentElement;
+    let raf = 0, vvTop = 0;
+    function follow() {
+      raf = requestAnimationFrame(follow);
+      const t = Math.max(0, Math.round(vv.offsetTop));
+      if (t !== vvTop) rootEl.style.setProperty("--vv-top", (vvTop = t) + "px");
+    }
+    if (vv) follow();
 
     intro();
-    return () => { clearInterval(timer); submitted = true; if (vv) { vv.removeEventListener("scroll", follow); vv.removeEventListener("resize", follow); } };
+    return () => { clearInterval(timer); submitted = true; cancelAnimationFrame(raf); rootEl.style.removeProperty("--vv-top"); };
   };
 
   EMF.views.exam.logic = { material, bare };

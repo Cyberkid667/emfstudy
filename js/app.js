@@ -1,24 +1,23 @@
-/* EMF.app : shell (theme button) + hash router. Views: EMF.views.<name> = function (root, params) { ...; return cleanup? } */
+/* EMF.app : shell (theme, top bar links) + hash router. Views: EMF.views.<name> = function (root, params) { ...; return cleanup? } */
 (function () {
   const { store, ui } = EMF, h = ui.h;
   const main = document.getElementById("app");
+  EMF.VERSION = "2026.12.05"; // shown in Paramètres: set to the day of each release
 
   // Theme: setting auto|light|dark, applied as data-theme="light"|"dark" on <html>.
   const dark = matchMedia("(prefers-color-scheme: dark)");
-  const THEMES = { auto: ["Auto", "auto", "light"], light: ["Clair", "sun", "dark"], dark: ["Sombre", "moon", "auto"] };
-  const themeBtn = document.getElementById("theme-btn");
+  // The choice itself is made in Paramètres (views/settings.js).
   function applyTheme() {
-    const t = store.settings().theme, [label, iconName] = THEMES[t];
-    document.documentElement.dataset.theme = t === "auto" ? (dark.matches ? "dark" : "light") : t;    themeBtn.replaceChildren(ui.icon(iconName), h("span", { class: "theme-label", text: label }));
-    themeBtn.setAttribute("aria-label", "Thème : " + label.toLowerCase() + " (changer)");
-    themeBtn.title = "Thème : " + label.toLowerCase();
+    const t = store.settings().theme;
+    document.documentElement.dataset.theme = t === "auto" ? (dark.matches ? "dark" : "light") : t;
   }
-  themeBtn.addEventListener("click", () => store.setSetting("theme", THEMES[store.settings().theme][2]));
   dark.addEventListener("change", applyTheme);
   store.subscribe(applyTheme);
   applyTheme();
   const aiLink = document.getElementById("ai-link");
   aiLink.prepend(ui.icon("ai"));
+  const settingsLink = document.getElementById("settings-link");
+  settingsLink.append(ui.icon("settings"));
 
   const SUB = { "": "set", modifier: "edit", cartes: "flashcards", apprendre: "learn", trous: "cloze", examen: "exam", liste: "list", articles: "articles", traduction: "translate", verbes: "verbs", "bon-mot": "quiz" };
 
@@ -27,6 +26,7 @@
     const seg = path.split("/").filter(Boolean).map(s => { try { return decodeURIComponent(s); } catch (e) { return s; } });
     if (!seg.length) return ["home", { folderId: null }];
     if (seg[0] === "ia" && seg.length === 1) return ["ai", {}];
+    if (seg[0] === "parametres" && seg.length === 1) return ["settings", {}];
     if (seg[0] === "dossier" && seg.length === 2 && store.folder(seg[1])) return ["home", { folderId: seg[1] }];
     if (seg[0] === "jeu" && seg[1] === "nouveau" && seg.length === 2) {
       const f = new URLSearchParams(query).get("dossier");
@@ -58,6 +58,7 @@
     document.title = "EMFstudy";
     document.body.dataset.view = name || "introuvable";
     if (name === "ai") aiLink.setAttribute("aria-current", "page"); else aiLink.removeAttribute("aria-current");
+    if (name === "settings") settingsLink.setAttribute("aria-current", "page"); else settingsLink.removeAttribute("aria-current");
     const r = name ? EMF.views[name](main, params) : notFound(main);
     cleanup = typeof r === "function" ? r : null;
     window.scrollTo(0, 0);

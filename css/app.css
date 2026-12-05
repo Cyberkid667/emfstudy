@@ -87,9 +87,8 @@ img, svg { display: block; }
 .brand { display: flex; align-items: center; border-radius: var(--r-sm); }
 .brand-logo { height: 58px; width: auto; }
 :root[data-theme="dark"] .brand-logo--light, :root:not([data-theme="dark"]) .brand-logo--dark { display: none; }
-.theme-btn { min-width: 0; }
 .topbar-actions { display: flex; align-items: center; gap: var(--sp-1); }
-.ai-link[aria-current="page"] { background: var(--surface-2); }
+.ai-link[aria-current="page"], .settings-link[aria-current="page"] { background: var(--surface-2); }
 @media (max-width: 520px) {
   .topbar-inner { height: 58px; padding: 0 var(--sp-3); }
   .brand-logo { height: 46px; }
