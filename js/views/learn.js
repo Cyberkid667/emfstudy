@@ -4,7 +4,7 @@
 (function () {
   const { store, ui } = EMF, h = ui.h;
   const ROUND = 7, AUTO_NEXT = 900;
-  const PRAISE = ["Bravo !", "Exact !", "Bien joué !", "Parfait !", "Excellent !", "Yes !"];
+  const PRAISE = ["Bravo\u00a0!", "Exact\u00a0!", "Bien joué\u00a0!", "Parfait\u00a0!", "Excellent\u00a0!", "Yes\u00a0!"];
 
   const usable = cards => cards.filter(c => c.term && c.def);
   // With 2 different definitions among the usable cards, every card gets at least one distinct distractor.
@@ -166,13 +166,13 @@
         h("h3", { class: "learn-sum-title" }, ui.icon(iconName), title + " (" + ids.length + ")"),
         ids.length ? h("ul", { class: "learn-sum-list" }, ids.map(id => h("li", { text: term(id) }))) : h("p", { class: "muted", text: empty }));
       const cont = h("button", { type: "button", class: "btn btn--accent btn--lg", onclick: start }, "Continuer", ui.icon("arrow-right"));
-      const title = h("h2", { class: "learn-sum-head", tabindex: "-1", text: "Manche " + round + " terminée !" });
+      const title = h("h2", { class: "learn-sum-head", tabindex: "-1", text: "Manche " + round + " terminée\u00a0!" });
       show(h("section", { class: "panel panel--pop learn-sum" },
         title,
         h("p", { class: "muted", text: first.length + " sur " + roundIds.length + " du premier coup." }),
         h("div", { class: "learn-sum-cols" },
-          col("check", "Du premier coup", first, "Aucune cette fois, ça viendra !"),
-          col("reset", "Avec un deuxième essai", retried, "Aucune, sans faute !")),
+          col("check", "Du premier coup", first, "Aucune cette fois, ça viendra\u00a0!"),
+          col("reset", "Avec un deuxième essai", retried, "Aucune, sans faute\u00a0!")),
         h("div", { class: "learn-sum-progress" },
           h("p", { class: "learn-sum-percent" }, h("strong", { text: p.percent + " %" }), " du jeu maîtrisé"),
           ui.progressBar(p),
@@ -186,9 +186,9 @@
     function showDone() {
       roundBadge.hidden = true;
       const n = usable(store.set(setId).cards).length;
-      const title = h("h2", { class: "learn-done-title", tabindex: "-1", text: "Tu maîtrises tout ce jeu !" });
+      const title = h("h2", { class: "learn-done-title", tabindex: "-1", text: "Tu maîtrises tout ce jeu\u00a0!" });
       const restart = () => ui.confirm({
-        title: "Tout recommencer ?",
+        title: "Tout recommencer\u00a0?",
         message: "La progression de ce jeu repart à zéro. Tes étoiles sont gardées.",
         confirmLabel: "Recommencer", danger: true,
       }).then(ok => {
@@ -203,11 +203,11 @@
           [1, 2, 3, 4].map(i => h("span", { class: "learn-spark learn-spark--" + i }, ui.icon("star-fill"))),
           h("img", { class: "learn-mascot", src: "assets/emfstudy-icone.svg", alt: "", width: "132", height: "132" })),
         title,
-        h("p", { class: "muted", text: (n > 1 ? "Les " + n + " cartes sont maîtrisées." : "La carte est maîtrisée.") + " Chapeau !" }),
+        h("p", { class: "muted", text: (n > 1 ? "Les " + n + " cartes sont maîtrisées." : "La carte est maîtrisée.") + " Chapeau\u00a0!" }),
         h("div", { class: "learn-actions" },
           h("button", { type: "button", class: "btn btn--lg", onclick: restart }, ui.icon("reset"), "Tout recommencer"),
           h("a", { class: "btn btn--primary btn--lg", href: back }, "Retour au jeu"))), title);
-      live.textContent = "Tu maîtrises tout ce jeu !";
+      live.textContent = "Tu maîtrises tout ce jeu\u00a0!";
     }
 
     function showEmpty(cards) {
