@@ -9,13 +9,13 @@
 .exam-list { margin: 0; padding-left: 20px; color: var(--text-soft); }
 .exam-list li { margin: 2px 0; }
 
-/* Sticky timer chip, under the sticky topbar. */
+/* Sticky timer chip, under the sticky topbar; at the visible top (--vv-top, set by exam.js) when the iPhone keyboard pans the page. */
 .exam-bar {
-  position: sticky; top: calc(80px + env(safe-area-inset-top, 0px)); z-index: 5; align-self: flex-start; display: inline-flex; align-items: center; gap: var(--sp-2);
+  position: sticky; top: max(calc(80px + env(safe-area-inset-top, 0px)), calc(var(--vv-top, 0px) + 8px)); z-index: 5; align-self: flex-start; display: inline-flex; align-items: center; gap: var(--sp-2);
   padding: 6px 16px; border: 2px solid var(--line-strong); border-radius: var(--r-pill); background: var(--text); color: var(--bg);
   box-shadow: 0 3px 0 var(--press);
 }
-@media (max-width: 520px) { .exam-bar { top: calc(66px + env(safe-area-inset-top, 0px)); } }
+@media (max-width: 520px) { .exam-bar { top: max(calc(66px + env(safe-area-inset-top, 0px)), calc(var(--vv-top, 0px) + 8px)); } }
 /* Phones: a focused field is not left under the top bar + timer. */
 @media (pointer: coarse) { .exam .input, .exam .blank { scroll-margin-top: calc(130px + env(safe-area-inset-top, 0px)); } }
 .exam-clock { font-size: var(--fs-xl); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.3; }
@@ -63,6 +63,5 @@
 .exam-grade-kicker:focus { outline: none; }
 .exam-grade-note { font-size: 3.5rem; font-weight: 800; line-height: 1; }
 .exam-grade-rows { display: grid; gap: 2px; margin-top: 4px; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
-.exam-grade-help { font-size: var(--fs-sm); }
 .exam-grade .exam-actions { margin-top: var(--sp-2); }
 .exam-grade .btn:not(.btn--primary) { background: #ffffff; color: #282828; }

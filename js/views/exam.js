@@ -212,8 +212,7 @@
         head,
         h("span", { class: "exam-grade-note", text: note.toFixed(1).replace(".", ",") }),
         h("p", null, h("b", { text: half(pts) + " / " + max + " points" }), " (note indicative sur 6)"),
-        h("div", { class: "exam-grade-rows" }, Object.keys(per).map(k => h("span", { text: k + ". " + NAMES[k] + " : " + half(per[k][0]) + " / " + per[k][1] }))),
-        h("p", { class: "exam-grade-help", text: "La correction est en dessous : les bonnes réponses sont en vert." }),
+        h("div", { class: "exam-grade-rows" }, Object.keys(per).map(k => h("span", { text: NAMES[k] + " : " + half(per[k][0]) + " / " + per[k][1] }))),
         h("div", { class: "exam-actions" }, again, h("a", { class: "btn btn--lg", href: back }, "Retour au jeu"))));
       window.scrollTo(0, 0);
       head.focus({ preventScroll: true });
@@ -226,12 +225,19 @@
       timer = setInterval(tick, 1000);
       tick();
       window.scrollTo(0, 0);
+      follow();
       const first = box.querySelector("input");
       if (first) first.focus({ preventScroll: true });
     }
 
+    // iPhone with the keyboard open: the page pans inside the layout viewport and sticky bars slide off the top.
+    // --vv-top tells the timer where the visible top is (see .exam-bar).
+    const vv = window.visualViewport;
+    function follow() { if (vv && box) box.style.setProperty("--vv-top", Math.round(vv.offsetTop) + "px"); }
+    if (vv) { vv.addEventListener("scroll", follow); vv.addEventListener("resize", follow); }
+
     intro();
-    return () => { clearInterval(timer); submitted = true; };
+    return () => { clearInterval(timer); submitted = true; if (vv) { vv.removeEventListener("scroll", follow); vv.removeEventListener("resize", follow); } };
   };
 
   EMF.views.exam.logic = { material, bare };
