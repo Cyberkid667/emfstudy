@@ -37,6 +37,10 @@ EMF.views.ai = function (root) {
   // Model
   const model = h("select", { id: "ai-model", class: "select", onchange: () => ai.setModel(model.value) });
 
+  // Spending (the API gives no way to read the account balance with a normal key: link to the billing page instead)
+  const spentEl = h("p", { class: "ai-status" });
+  const billLink = h("a", { class: "btn btn--sm", target: "_blank", rel: "noopener noreferrer" }, "Voir mon solde", h("span", { class: "sr-only", text: " (nouvel onglet)" }));
+
   function reveal(show) {
     keyIn.type = show ? "text" : "password";
     eye.setAttribute("aria-pressed", String(show));
@@ -113,6 +117,9 @@ EMF.views.ai = function (root) {
       model.replaceChildren(...p.models.map(m => h("option", { value: m.id, text: m.label })));
     }
     model.value = cfg.model;
+    spentEl.textContent = "Dépensé avec Claude depuis cet appareil : " + ai.price(ai.spent()) + " (dollar US)";
+    billLink.hidden = !p.billUrl;
+    if (p.billUrl) billLink.href = p.billUrl;
     testBtn.disabled = !!testing || !(cfg.hasKey || keyIn.value.trim());
     clearBtn.disabled = !(cfg.hasKey || cfg.anyKey);
   }
@@ -139,6 +146,11 @@ EMF.views.ai = function (root) {
       msg),
     h("section", { class: "panel" },
       h("div", { class: "field" }, h("label", { class: "label ai-model-label", for: "ai-model", text: "Modèle" }), model)),
+    h("section", { class: "panel" },
+      h("h2", { class: "section-title", text: "Tes dépenses" }),
+      spentEl,
+      h("p", { class: "hint", text: "Estimation d'après les tarifs de Claude. L'appli ne peut pas lire le solde de ton compte : il s'affiche sur la page de facturation de Claude." }),
+      billLink),
     h("section", { class: "panel ai-privacy" },
       h("h2", { class: "section-title", text: "Ta vie privée" }),
       h("ul", null,

@@ -7,6 +7,8 @@
    extractCards(files, { signal, onProgress }) -> Promise<{ title, cards: [{ term, def, info? }], warnings: [string] }>
    makeExercises(cards, { want: { cloze, exam }, title, signal }) -> Promise<{ lang, texts, quiz, verbs }>  (one text-only request)
    subscribe(fn) -> unsubscribe()   MAX_PHOTOS
+   Cost (Claude only, from the usage the API returns): extractCards and makeExercises results carry cost (USD, 0 if unknown);
+   spent() -> USD spent from this browser   price(usd) -> "6,2 ct" | "1,25 $"
    Errors are { code, message }: message is a French sentence to show as is; it never contains the key, and the provider's
    text only as a short "Détail technique" on an HTTP 400. */
 (function () {
@@ -20,6 +22,7 @@
     {
       id: "claude", name: "Claude", free: false,
       keyUrl: "https://platform.claude.com/settings/keys",
+      billUrl: "https://platform.claude.com/settings/billing",
       keyHelp: "Crée une clé dans la Claude Console. C'est payant : il faut du crédit prépayé sur ton compte (l'abonnement claude.ai ne suffit pas).",
       models: [
         { id: "claude-opus-5-5", label: "Claude Opus 5.5 (le plus précis)" },
@@ -124,6 +127,21 @@
   const cur = () => find(cfg.provider);
   const err = (code, message) => ({ code, message: message || MESSAGES[code](cur()) });
   const str = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+
+  // USD per million tokens [input, output], Claude price list of 2026-11. No entry (Gemini) = no cost shown.
+  const PRICES = { "claude-opus-5-5": [4, 20], "claude-sonnet-5-5": [2, 10], "claude-haiku-5-5": [0.1, 0.5] };
+  const COST_KEY = "emfstudy.cost.v1"; // its own entry: erasing the key must not erase what was spent
+  let session = 0; // USD since the page was loaded
+  const usd = (model, u) => { const p = PRICES[model]; return p && u ? ((+u.input_tokens || 0) * p[0] + (+u.output_tokens || 0) * p[1]) / 1e6 : 0; };
+  console.assert(Math.abs(usd("claude-opus-5-5", { input_tokens: 1e6, output_tokens: 1e6 }) - 24) < 1e-9 && usd("gemini-flash-latest", {}) === 0, "EMF.ai cost");
+  const spent = () => { try { return Math.max(0, +localStorage.getItem(COST_KEY)) || 0; } catch (e) { return 0; } };
+  function charge(model, usage) {
+    const c = usd(model, usage);
+    if (!c) return;
+    session += c;
+    try { localStorage.setItem(COST_KEY, String(spent() + c)); } catch (e) {}
+    notify();
+  }
 
   function load() {
     let d = null;
@@ -255,6 +273,7 @@
           messages: [{ role: "user", content }],
         }),
       }, signal, PHOTO_MS);
+      charge(model, body.usage);
       if (body.stop_reason === "refusal") throw err("refused");
       const text = (Array.isArray(body.content) ? body.content : []).filter(b => b && b.type === "text" && typeof b.text === "string").map(b => b.text).join("");
       return { text, truncated: body.stop_reason === "max_tokens" };
@@ -309,6 +328,8 @@
       notify();
     },
     ready: () => !!cfg.keys[cfg.provider],
+    spent,
+    price: v => (v >= 1 ? v.toFixed(2).replace(".", ",") + " $" : (v * 100).toFixed(v < 0.01 ? 2 : 1).replace(".", ",") + " ct"),
 
     async test({ signal } = {}) {
       const p = cur(), key = cfg.keys[p.id];
@@ -324,7 +345,7 @@
       const list = Array.from(files || []);
       if (!list.length) throw err("empty", "Choisis au moins une photo.");
       if (list.length > MAX_PHOTOS) throw err("too_large", `${MAX_PHOTOS} photos au maximum à la fois.`);
-      const cards = [], seen = new Set(), warnings = [];
+      const cards = [], seen = new Set(), warnings = [], t0 = session;
       let title = "", first = null;
       for (let i = 0; i < list.length; i++) {
         if (signal && signal.aborted) throw err("aborted");
@@ -348,7 +369,7 @@
         if (onProgress) onProgress({ done: i + 1, total: list.length });
       }
       if (!cards.length) throw first && first.code !== "empty" ? first : err("empty");
-      return { title, cards, warnings };
+      return { title, cards, warnings, cost: session - t0 };
     },
 
     async makeExercises(cards, { want, title, signal } = {}) {
@@ -360,6 +381,7 @@
       if (!key) throw err("no_key");
       if (signal && signal.aborted) throw err("aborted");
       let r;
+      const t0 = session;
       try { r = await generate(p, key, model, { prompt: exPrompt(list, w, str(title, MAX_TITLE)), data: null, effort: "medium" }, EX_SCHEMA, signal); }
       catch (e) {
         if (e && e.code === "refused") throw err("refused", "L'IA a refusé de créer ces exercices.");
@@ -367,7 +389,7 @@
       }
       const x = EMF.store.clean.exercises(readJson(r.text, r.truncated, "La réponse de l'IA a été coupée : réessaie avec moins de cartes."));
       if (!x || !x.texts.length && (w.cloze || !x.quiz.length)) throw err("empty", "L'IA n'a pas renvoyé d'exercice utilisable : réessaie.");
-      return { lang: x.lang, texts: x.texts, quiz: w.exam ? x.quiz : [], verbs: w.exam ? x.verbs : [] };
+      return { lang: x.lang, texts: x.texts, quiz: w.exam ? x.quiz : [], verbs: w.exam ? x.verbs : [], cost: session - t0 };
     },
 
     subscribe(fn) {

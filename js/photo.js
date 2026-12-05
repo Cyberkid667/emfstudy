@@ -188,6 +188,7 @@
         h("p", { class: "dialog-text", text: "L'IA peut se tromper : corrige ce qui est mal lu et retire ce qui ne sert pas." }),
         warnings.length > 0 && h("ul", { class: "edit-photo-warn" }, warnings.map(w => h("li", { class: "hint hint--danger", text: w }))),
         warnings.length > 0 && h("p", { class: "hint edit-photo-retry", text: direct ? "Pour une photo non lue : crée d'abord ce jeu, puis ajoute-la avec « Photo → cartes » dans l'éditeur." : "Pour une photo non lue : ajoute d'abord ces cartes, puis refais « Photo → cartes » avec cette photo seule." }),
+        res.cost > 0 && h("p", { class: "hint", text: "Coût de la lecture : " + EMF.ai.price(res.cost) + " (dollar US)" }),
         direct && h("div", { class: "field edit-photo-title" }, h("label", { class: "label", for: "photo-title", text: "Titre du jeu" }), titleIn),
         h("div", { class: "edit-preview" }, countEl, limit),
         list,
@@ -245,7 +246,7 @@
         store.updateSet(setId, { exercises: ex });
         d.close();
         ui.go(target);
-        ui.toast("Exercices créés");
+        ui.toast("Exercices créés" + (res && res.cost > 0 ? " · coût : " + ai.price(res.cost) : ""));
       } catch (e) {
         ctrl = null;
         if (!d.open) return;
