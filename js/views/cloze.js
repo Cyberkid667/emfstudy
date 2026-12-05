@@ -7,7 +7,7 @@ EMF.views.cloze = function (root, params) {
   const setHref = "#/jeu/" + encodeURIComponent(id);
 
   if (!texts.length) {
-    document.title = "Texte à trous · EMFstudy";
+    document.title = "Texte à trous - EMFstudy";
     root.append(h("div", { class: "page page--narrow" },
       h("a", { class: "back-link", href: set ? setHref : "#/" }, ui.icon("back"), set ? "Retour au jeu" : "Retour à la bibliothèque"),
       ui.emptyState({
@@ -18,7 +18,7 @@ EMF.views.cloze = function (root, params) {
     return () => {};
   }
 
-  document.title = "Texte à trous · " + set.title + " · EMFstudy";
+  document.title = "Texte à trous - " + set.title + " - EMFstudy";
   const answers = texts.flatMap(t => [...t.text.matchAll(/\[([^\]]+)\]/g)].map(m => m[1]));
   let idx = 0, items = [];
 
@@ -39,7 +39,7 @@ EMF.views.cloze = function (root, params) {
   }
   function check() {
     const ok = ex.gradeItems(items), all = ok === items.length;
-    result.textContent = ok + " / " + items.length + (all ? " · Parfait !" : " juste");
+    result.textContent = ok + " / " + items.length + (all ? ", parfait !" : " juste");
     result.className = "result" + (all ? " result--good" : "");
   }
 

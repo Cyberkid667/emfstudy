@@ -40,7 +40,7 @@
   EMF.views.exam = function (root, params) {
     const X = EMF.exercise;
     const setId = params.id || params.setId, set = store.set(setId), back = "#/jeu/" + encodeURIComponent(setId);
-    document.title = "Examen blanc · " + set.title + " · EMFstudy";
+    document.title = "Examen blanc - " + set.title + " - EMFstudy";
     const m = material(set);
     // Test hook: window.EMF_EXAM_SECONDS (number > 0) shortens the timer; the real test is always 15 minutes.
     const total = () => (+window.EMF_EXAM_SECONDS > 0 ? Math.round(+window.EMF_EXAM_SECONDS) : 15 * 60);
@@ -70,15 +70,15 @@
 
     function intro() {
       const items = [
-        "A · " + n.A + " traductions à écrire",
-        n.B && "B · " + n.B + " articles (" + m.B.arts.join(" / ") + ")",
-        n.C && "C · " + n.C + " phrases « le bon mot »",
-        n.D && "D · " + n.D + " verbes à conjuguer",
-        n.E && "E · 1 texte à trous",
+        "A. " + n.A + " traductions à écrire",
+        n.B && "B. " + n.B + " articles (" + m.B.arts.join(" / ") + ")",
+        n.C && "C. " + n.C + " phrases « le bon mot »",
+        n.D && "D. " + n.D + " verbes à conjuguer",
+        n.E && "E. 1 texte à trous",
       ].filter(Boolean);
       const start = h("button", { type: "button", class: "btn btn--primary btn--lg", onclick: startTest }, "Commencer le test", ui.icon("arrow-right"));
       stage.replaceChildren(h("section", { class: "panel panel--pop exam-intro" },
-        h("h2", { class: "exam-h", text: "Test blanc · " + Math.round(total() / 60) + " minutes" }),
+        h("h2", { class: "exam-h", text: "Test blanc (" + Math.round(total() / 60) + " minutes)" }),
         h("p", { text: "Un test comme à l'évaluation, avec un chrono. Les questions changent à chaque fois." }),
         h("ul", { class: "exam-list" }, items.map(t => h("li", { text: t }))),
         h("p", { class: "muted", text: "À la fin, tu as ta note indicative sur 6 et la correction." }),
@@ -88,7 +88,7 @@
 
     function section(key, pts) {
       const small = h("small", { text: pts ? pts + " pts" : "" });
-      const el = h("section", { class: "panel exam-sec" }, h("h2", { class: "exam-h" }, key + " · " + NAMES[key], small));
+      const el = h("section", { class: "panel exam-sec" }, h("h2", { class: "exam-h" }, key + ". " + NAMES[key], small));
       box.append(el);
       el.pts = small;
       return el;
@@ -117,7 +117,7 @@
       clock = h("span", { class: "exam-clock", role: "timer", "aria-label": "Temps restant" });
       box = h("div", { class: "exam-box", "data-charscope": "" }, h("div", { class: "exam-bar" }, ui.icon("reset"), clock));
 
-      // A · written translations: the definition is shown, the term is written.
+      // A: written translations: the definition is shown, the term is written.
       const A = section("A", n.A);
       shuffle(m.A).slice(0, n.A).forEach((c, i) => {
         const inp = textInput("Traduction " + (i + 1)), mark = h("p", { class: "exam-mark", "aria-live": "polite" });
@@ -135,7 +135,7 @@
       });
       charBar(A);
 
-      // B · which article?
+      // B: which article?
       if (n.B) {
         const B = section("B", n.B);
         shuffle(m.B.cards).slice(0, n.B).forEach((c, i) => {
@@ -146,7 +146,7 @@
         });
       }
 
-      // C · le bon mot
+      // C: le bon mot
       if (n.C) {
         const C = section("C", n.C);
         shuffle(m.C).slice(0, n.C).forEach((q, i) => {
@@ -157,13 +157,13 @@
         });
       }
 
-      // D · verbs: the ___ of the sentence becomes a blank.
+      // D: verbs: the ___ of the sentence becomes a blank.
       if (n.D) {
         const D = section("D", 0);
         const items = [];
         shuffle(m.D).slice(0, n.D).forEach((v, i) => {
           const p = h("p", { class: "cloze" });
-          D.append(h("div", { class: "exam-row" }, h("span", { class: "exam-hint", text: [str(v.hint), str(v.infinitive)].filter(Boolean).join(" · ") }), p));
+          D.append(h("div", { class: "exam-row" }, h("span", { class: "exam-hint", text: [ui.commas(str(v.hint)), str(v.infinitive)].filter(Boolean).join(", ") }), p));
           items.push(...X.makeCloze(p, v.sentence.replace("___", "[" + v.answer + "]"), "exd" + i));
         });
         D.pts.textContent = items.length + " pts";
@@ -171,7 +171,7 @@
         graders.push({ sec: "D", max: items.length, g: () => X.gradeItems(items) });
       }
 
-      // E · one cloze text, with its word bank as in the reference test.
+      // E: one cloze text, with its word bank as in the reference test.
       if (n.E) {
         const t = m.E[Math.floor(Math.random() * m.E.length)];
         const E = section("E", 0), bank = h("div", { class: "bank" }), body = h("p", { class: "cloze" });
@@ -205,14 +205,14 @@
       const note = max ? Math.round((pts / max * 5 + 1) * 2) / 2 : 1;
       const used = Math.min(total(), total() - Math.max(0, Math.round((end - Date.now()) / 1000)));
       const again = h("button", { type: "button", class: "btn btn--primary btn--lg", onclick: startTest }, ui.icon("reset"), "Refaire un test");
-      const head = h("p", { class: "exam-grade-kicker", tabindex: "-1", text: (timeUp ? "Temps écoulé" : "Test rendu") + " · " + Math.floor(used / 60) + " min " + (used % 60) + " s" });
+      const head = h("p", { class: "exam-grade-kicker", tabindex: "-1", text: (timeUp ? "Temps écoulé" : "Test rendu") + " (" + Math.floor(used / 60) + " min " + (used % 60) + " s)" });
       box.querySelector(".exam-bar").remove();
       box.querySelector(".exam-submit").remove();
       box.prepend(h("section", { class: "exam-grade", "aria-label": "Résultat" },
         head,
         h("span", { class: "exam-grade-note", text: note.toFixed(1).replace(".", ",") }),
-        h("p", null, h("b", { text: half(pts) + " / " + max + " points" }), " · note indicative sur 6"),
-        h("div", { class: "exam-grade-rows" }, Object.keys(per).map(k => h("span", { text: k + " · " + NAMES[k] + " : " + half(per[k][0]) + " / " + per[k][1] }))),
+        h("p", null, h("b", { text: half(pts) + " / " + max + " points" }), " (note indicative sur 6)"),
+        h("div", { class: "exam-grade-rows" }, Object.keys(per).map(k => h("span", { text: k + ". " + NAMES[k] + " : " + half(per[k][0]) + " / " + per[k][1] }))),
         h("p", { class: "exam-grade-help", text: "La correction est en dessous : les bonnes réponses sont en vert." }),
         h("div", { class: "exam-actions" }, again, h("a", { class: "btn btn--lg", href: back }, "Retour au jeu"))));
       window.scrollTo(0, 0);

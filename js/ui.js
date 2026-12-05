@@ -202,5 +202,10 @@
       action);
   }
 
-  EMF.ui = { h, icon, toast, confirm, prompt, menu, progressBar, emptyState, go: hash => { location.hash = hash; } };
+  // Sets made before 2026-12 hold " · " inside verb forms and hints: shown as commas.
+  const commas = s => String(s || "").replace(/\s*·\s*/g, ", ");
+  // Short facts side by side, each in its own pill: no separator sign between them.
+  const tags = (items, cls) => h("p", { class: "tags" + (cls ? " " + cls : "") }, items.filter(Boolean).map(t => h("span", { class: "badge", text: t })));
+
+  EMF.ui = { h, icon, toast, confirm, prompt, menu, progressBar, emptyState, tags, commas, go: hash => { location.hash = hash; } };
 })();

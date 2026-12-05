@@ -7,7 +7,7 @@
    extractCards(files, { signal, onProgress }) -> Promise<{ title, cards: [{ term, def, info? }], warnings: [string] }>
    makeExercises(cards, { want: { cloze, exam }, title, signal }) -> Promise<{ lang, texts, quiz, verbs }>  (one text-only request)
    subscribe(fn) -> unsubscribe()   MAX_PHOTOS
-   Cost (Claude only, from the usage the API returns): extractCards and makeExercises results carry cost (USD, 0 if unknown);
+   Cost (Claude only, from the usage the API returns): extractCards and makeExercises results, and the errors they throw, carry cost (USD, 0 if unknown);
    spent() -> USD spent from this browser   price(usd) -> "6,2 ct" | "1,25 $"
    Errors are { code, message }: message is a French sentence to show as is; it never contains the key, and the provider's
    text only as a short "Détail technique" on an HTTP 400. */
@@ -49,7 +49,7 @@
     "  - kind: nom (noun), verbe (verb), adjectif (adjective), expression (phrase, idiom) or autre (anything else, or not a language item).",
     "  - article: the article of a noun, the same as in term.",
     "  - plural: the plural of a noun as printed; if only an ending is printed (\"-en\"), write the whole plural word (\"Freiheiten\").",
-    "  - forms: for a verb, its principal forms as printed (e.g. \"er gewinnt · gewann · hat gewonnen\").",
+    "  - forms: for a verb, its principal forms as printed (e.g. \"er gewinnt, gewann, hat gewonnen\").",
     "  - examples: example sentences printed on the page for this term, copied exactly, at most 3.",
     "  - alt: other accepted forms of term printed on the page (e.g. the feminine \"die Zuschauerin\"), at most 4.",
     "- Only when the page is clearly a language vocabulary list and the article or the plural of a noun is not printed, you may add it (article in term and info.article, or info.plural) if it is a certain dictionary fact. Never invent examples.",
@@ -97,7 +97,7 @@
         ? "4. quiz: 8 to 12 items. q is a sentence in the language of the terms with ___ where one word is missing; options are 4 different words taken from the list; exactly one option fits; answer is the index (0 to 3) of that option. Vary the position of the right answer."
         : "4. quiz: [].",
       want.exam
-        ? "5. verbs: only if the list contains verbs and lang is not \"\": up to 10 items. hint = tense · person, written in the language of the terms (e.g. \"Präsens · er\"); sentence in that language with ___ where the conjugated verb goes; answer = the conjugated form; infinitive = the verb from the list. Otherwise []."
+        ? "5. verbs: only if the list contains verbs and lang is not \"\": up to 10 items. hint = tense, person, written in the language of the terms (e.g. \"Präsens, er\"); sentence in that language with ___ where the conjugated verb goes; answer = the conjugated form; infinitive = the verb from the list. Otherwise []."
         : "5. verbs: [].",
       "Every sentence must be correct and natural. Reply with JSON only, nothing else:",
       '{"lang": string, "texts": [{"title": string, "text": string}], "quiz": [{"q": string, "options": [string], "answer": integer}], "verbs": [{"hint": string, "sentence": string, "answer": string, "infinitive": string}]}',
@@ -134,13 +134,21 @@
   let session = 0; // USD since the page was loaded
   const usd = (model, u) => { const p = PRICES[model]; return p && u ? ((+u.input_tokens || 0) * p[0] + (+u.output_tokens || 0) * p[1]) / 1e6 : 0; };
   console.assert(Math.abs(usd("claude-opus-5-5", { input_tokens: 1e6, output_tokens: 1e6 }) - 24) < 1e-9 && usd("gemini-flash-latest", {}) === 0, "EMF.ai cost");
-  const spent = () => { try { return Math.max(0, +localStorage.getItem(COST_KEY)) || 0; } catch (e) { return 0; } };
+  // Never less than this page's own counter: still right when localStorage is blocked or full.
+  const spent = () => { let v = 0; try { v = Math.max(0, +localStorage.getItem(COST_KEY)) || 0; } catch (e) {} return Math.max(v, session); };
   function charge(model, usage) {
     const c = usd(model, usage);
     if (!c) return;
+    const before = spent();
     session += c;
-    try { localStorage.setItem(COST_KEY, String(spent() + c)); } catch (e) {}
+    try { localStorage.setItem(COST_KEY, String(before + c)); } catch (e) {}
     notify();
+  }
+  // A failed, refused or cancelled run is billed too: its error carries what was spent, like a result does.
+  async function costed(run) {
+    const t0 = session;
+    try { const r = await run(); r.cost = session - t0; return r; }
+    catch (e) { if (e && typeof e === "object") e.cost = session - t0; throw e; }
   }
 
   function load() {
@@ -302,7 +310,7 @@
 
   load();
   // Another tab changed or erased the config: follow it, so this tab never writes an erased key back.
-  window.addEventListener("storage", e => { if (e.key === KEY || e.key === null) { load(); notify(); } });
+  window.addEventListener("storage", e => { if (e.key === KEY || e.key === null) { load(); notify(); } else if (e.key === COST_KEY) notify(); });
 
   EMF.ai = {
     providers,
@@ -329,7 +337,7 @@
     },
     ready: () => !!cfg.keys[cfg.provider],
     spent,
-    price: v => (v >= 1 ? v.toFixed(2).replace(".", ",") + " $" : (v * 100).toFixed(v < 0.01 ? 2 : 1).replace(".", ",") + " ct"),
+    price: v => (v >= 0.9995 ? v.toFixed(2).replace(".", ",") + " $" : (v * 100).toFixed(v < 0.01 ? 2 : 1).replace(".", ",") + " ct"),
 
     async test({ signal } = {}) {
       const p = cur(), key = cfg.keys[p.id];
@@ -339,13 +347,13 @@
       return { ok: true };
     },
 
-    async extractCards(files, { signal, onProgress } = {}) {
+    extractCards(files, { signal, onProgress } = {}) { return costed(async () => {
       const p = cur(), key = cfg.keys[p.id], model = cfg.models[p.id];
       if (!key) throw err("no_key");
       const list = Array.from(files || []);
       if (!list.length) throw err("empty", "Choisis au moins une photo.");
       if (list.length > MAX_PHOTOS) throw err("too_large", `${MAX_PHOTOS} photos au maximum à la fois.`);
-      const cards = [], seen = new Set(), warnings = [], t0 = session;
+      const cards = [], seen = new Set(), warnings = [];
       let title = "", first = null;
       for (let i = 0; i < list.length; i++) {
         if (signal && signal.aborted) throw err("aborted");
@@ -369,10 +377,10 @@
         if (onProgress) onProgress({ done: i + 1, total: list.length });
       }
       if (!cards.length) throw first && first.code !== "empty" ? first : err("empty");
-      return { title, cards, warnings, cost: session - t0 };
-    },
+      return { title, cards, warnings };
+    }); },
 
-    async makeExercises(cards, { want, title, signal } = {}) {
+    makeExercises(cards, { want, title, signal } = {}) { return costed(async () => {
       const p = cur(), key = cfg.keys[p.id], model = cfg.models[p.id];
       const w = { cloze: !!(want && want.cloze), exam: !!(want && want.exam) };
       if (!w.cloze && !w.exam) w.cloze = true;
@@ -381,7 +389,6 @@
       if (!key) throw err("no_key");
       if (signal && signal.aborted) throw err("aborted");
       let r;
-      const t0 = session;
       try { r = await generate(p, key, model, { prompt: exPrompt(list, w, str(title, MAX_TITLE)), data: null, effort: "medium" }, EX_SCHEMA, signal); }
       catch (e) {
         if (e && e.code === "refused") throw err("refused", "L'IA a refusé de créer ces exercices.");
@@ -389,8 +396,8 @@
       }
       const x = EMF.store.clean.exercises(readJson(r.text, r.truncated, "La réponse de l'IA a été coupée : réessaie avec moins de cartes."));
       if (!x || !x.texts.length && (w.cloze || !x.quiz.length)) throw err("empty", "L'IA n'a pas renvoyé d'exercice utilisable : réessaie.");
-      return { lang: x.lang, texts: x.texts, quiz: w.exam ? x.quiz : [], verbs: w.exam ? x.verbs : [], cost: session - t0 };
-    },
+      return { lang: x.lang, texts: x.texts, quiz: w.exam ? x.quiz : [], verbs: w.exam ? x.verbs : [] };
+    }); },
 
     subscribe(fn) {
       subs.push(fn);

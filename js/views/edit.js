@@ -71,7 +71,7 @@
 
   EMF.views.edit = function (root, params) {
     const set = params.setId ? store.set(params.setId) : null;
-    document.title = (set ? "Modifier le jeu" : "Nouveau jeu") + " · EMFstudy";
+    document.title = (set ? "Modifier le jeu" : "Nouveau jeu") + " - EMFstudy";
     const myHash = location.hash, rows = [];
     let dirty = false, leaving = false;
     const changed = () => { dirty = true; cardsHint.hidden = true; };

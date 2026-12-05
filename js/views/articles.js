@@ -5,7 +5,7 @@ EMF.views.articles = function (root, params) {
   const m = set && EMF.views.exam.logic.material(set), B = m && m.B;
 
   if (!B) {
-    document.title = "Quel article ? · EMFstudy";
+    document.title = "Quel article ? - EMFstudy";
     root.append(h("div", { class: "page page--narrow" },
       h("a", { class: "back-link", href: set ? setHref : "#/" }, ui.icon("back"), set ? "Retour au jeu" : "Retour à la bibliothèque"),
       ui.emptyState({
@@ -16,7 +16,7 @@ EMF.views.articles = function (root, params) {
     return () => {};
   }
 
-  document.title = "Quel article ? · " + set.title + " · EMFstudy";
+  document.title = "Quel article ? - " + set.title + " - EMFstudy";
   const bare = EMF.views.exam.logic.bare, art = c => c.info.article.trim();
   let queue = [], card = null, locked = true, ok = 0, n = 0, streak = 0, timer = null;
 

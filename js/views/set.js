@@ -14,16 +14,16 @@ EMF.views.set = function (root, params) {
   }
 
   const KINDS = { nom: "Nom", verbe: "Verbe", adjectif: "Adjectif", expression: "Expression", autre: "Autre" };
-  // One muted line: kind · pl. … · forms · « first example ».
-  const infoLine = i => i && [KINDS[i.kind], i.plural && "pl. " + i.plural, i.forms, i.examples && i.examples[0] && "« " + i.examples[0] + " »"].filter(Boolean).join(" · ");
+  // Pills: kind, plural, forms.
+  const infoTags = i => (i ? [KINDS[i.kind], i.plural && "pl. " + i.plural, i.forms && ui.commas(i.forms)].filter(Boolean) : []);
 
   function cardRow(set, c) {
-    const label = c.term || c.def, info = infoLine(c.info);
+    const label = c.term || c.def, tags = infoTags(c.info), ex = c.info && c.info.examples && c.info.examples[0];
     return h("li", { class: "set-card" },
       h("span", { class: "dot dot--" + c.stats.level, role: "img", "aria-label": LEVELS[c.stats.level] }),
       h("div", { class: "set-card-term", text: c.term }),
       h("div", { class: "set-card-def muted", text: c.def }),
-      info && h("div", { class: "set-card-info", text: info }),
+      (tags.length > 0 || ex) && h("div", { class: "set-card-info" }, tags.length > 0 && ui.tags(tags), ex && h("span", { text: "« " + ex + " »" })),
       h("button", {
         type: "button", class: "btn btn--ghost btn--icon btn--sm btn--star", dataset: { key: "star-" + c.id },
         "aria-pressed": String(c.starred), "aria-label": "Étoile : " + (label.length > 40 ? label.slice(0, 40) + "…" : label),
@@ -121,7 +121,7 @@ EMF.views.set = function (root, params) {
     if (!set) return; // deleted: the delete handler is navigating away
     const key = root.contains(document.activeElement) && document.activeElement.dataset.key;
     const y = window.scrollY;
-    document.title = set.title + " · EMFstudy";
+    document.title = set.title + " - EMFstudy";
     root.replaceChildren(build(set));
     if (rendered) window.scrollTo(0, y);
     rendered = true;

@@ -9,6 +9,8 @@
   const FIT = !CSS.supports("field-sizing", "content"); // JS auto-grow only where the CSS one is missing
   const fit = t => { if (FIT && t.isConnected) { t.style.height = "auto"; t.style.height = t.scrollHeight + 4 + "px"; } };
   const errText = e => (e && typeof e.message === "string" && e.message) || "Une erreur inattendue est survenue. Réessaie.";
+  // x: a result or an error of EMF.ai. Failed runs are billed too, so errors show it as well.
+  const costNote = x => (x && x.cost > 0 ? " Coût : " + EMF.ai.price(x.cost) + " (dollar US)." : "");
 
   // Radio group drawn as chips; the last option ("?") shows a small text field. get() -> the real separator string.
   function choice(legend, name, options, value, onchange) {
@@ -129,8 +131,8 @@
       } catch (e) {
         ctrl = null;
         if (!d.open) return;
-        status.replaceChildren(e && e.code === "aborted" ? h("p", { class: "hint", text: "Analyse annulée. Tes photos sont gardées." }) : "");
-        if (!(e && e.code === "aborted")) err.textContent = errText(e);
+        status.replaceChildren(e && e.code === "aborted" ? h("p", { class: "hint", text: "Analyse annulée. Tes photos sont gardées." + costNote(e) }) : "");
+        if (!(e && e.code === "aborted")) err.textContent = errText(e) + costNote(e);
       }
       draw();
       show(err.firstChild ? err : status);
@@ -246,7 +248,7 @@
         store.updateSet(setId, { exercises: ex });
         d.close();
         ui.go(target);
-        ui.toast("Exercices créés" + (res && res.cost > 0 ? " · coût : " + ai.price(res.cost) : ""));
+        ui.toast("Exercices créés." + costNote(res));
       } catch (e) {
         ctrl = null;
         if (!d.open) return;
@@ -254,7 +256,7 @@
         form.replaceChildren(
           h("h2", { class: "dialog-title", text: "Exercices pas créés" }),
           h("p", { class: "dialog-text", text: "Ton jeu et ses cartes sont bien enregistrés." }),
-          h("p", { class: "hint hint--danger", role: "alert", text: e && e.code === "aborted" ? "Création des exercices annulée." : errText(e) }),
+          h("p", { class: "hint hint--danger", role: "alert", text: (e && e.code === "aborted" ? "Création des exercices annulée." : errText(e)) + costNote(e) }),
           h("div", { class: "dialog-actions" },
             h("button", { type: "button", class: "btn btn--ghost", onclick: () => { d.close(); ui.go(setHref); } }, "Voir le jeu"), retry));
         retry.focus();

@@ -3,7 +3,7 @@
 EMF.views.flashcards = function (root, params) {
   const { store, ui } = EMF, h = ui.h, id = params.setId;
   const set0 = store.set(id), back = "#/jeu/" + encodeURIComponent(id);
-  document.title = "Cartes : " + set0.title + " · EMFstudy";
+  document.title = "Cartes : " + set0.title + " - EMFstudy";
 
   if (!set0.cards.length) {
     root.append(h("div", { class: "page page--study fc" },
@@ -34,7 +34,7 @@ EMF.views.flashcards = function (root, params) {
     node.replaceChildren(...(i ? [
       KINDS[i.kind] && h("span", { class: "fc-kind", text: KINDS[i.kind] }),
       i.plural && h("span", { class: "fc-extra", text: "pl. " + i.plural }),
-      i.forms && h("span", { class: "fc-extra", text: i.forms }),
+      i.forms && h("span", { class: "fc-extra", text: ui.commas(i.forms) }),
       ex.length > 0 && h("span", { class: "fc-ex" }, ex.map(e => h("span", { class: "fc-ex-item", text: e }))),
     ].filter(Boolean) : []));
     node.hidden = !node.firstChild;
@@ -54,8 +54,10 @@ EMF.views.flashcards = function (root, params) {
   const nextBtn = h("button", { type: "button", class: "btn btn--lg btn--primary", onclick: () => step(1) }, "Suivant", ui.icon("arrow-right"));
   const nav = h("div", { class: "fc-nav" }, prevBtn, nextBtn);
   const keys = h("p", { class: "fc-keys" },
-    h("span", { class: "kbd", text: "Espace" }), " retourner · ", h("span", { class: "kbd", text: "←" }), " ", h("span", { class: "kbd", text: "→" }), " naviguer · ", h("span", { class: "kbd", text: "S" }), " étoile");
-  const touchHint = h("p", { class: "fc-touch-hint", text: "Touche pour retourner · glisse pour changer de carte" });
+    h("span", { class: "fc-key" }, h("span", { class: "kbd", text: "Espace" }), " retourner"),
+    h("span", { class: "fc-key" }, h("span", { class: "kbd", text: "←" }), " ", h("span", { class: "kbd", text: "→" }), " naviguer"),
+    h("span", { class: "fc-key" }, h("span", { class: "kbd", text: "S" }), " étoile"));
+  const touchHint = h("p", { class: "fc-touch-hint", text: "Touche pour retourner, glisse pour changer de carte" });
   // Listen button: a sibling of the card (a button inside a button is invalid), left of the star, only while the term face is up.
   const speakHost = h("span", { class: "fc-speak" });
   const stage = h("div", { class: "fc-stage" }, card, speakHost, starBtn);

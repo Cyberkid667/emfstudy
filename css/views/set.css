@@ -54,6 +54,7 @@
 .set-card-term, .set-card-def { min-width: 0; padding-top: 2px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .set-card .btn--star { margin-top: -2px; }
 .set-card-info { grid-column: 2 / 4; min-width: 0; font-size: var(--fs-sm); color: var(--text-soft); overflow-wrap: anywhere; }
+.set-card-info .tags + span { display: block; margin-top: var(--sp-1); }
 .set-none { padding: var(--sp-4) 0; }
 
 @media (max-width: 600px) {

@@ -40,7 +40,7 @@
 
   EMF.views.learn = function (root, { setId }) {
     const set = store.set(setId), back = "#/jeu/" + encodeURIComponent(setId);
-    document.title = "Apprendre · " + set.title + " · EMFstudy";
+    document.title = "Apprendre - " + set.title + " - EMFstudy";
 
     let alive = true, timer = null, round = 0, queue = [], roundIds = [], results = new Map(), q = null;
     const live = h("p", { class: "sr-only", "aria-live": "polite" });
@@ -176,7 +176,7 @@
         h("div", { class: "learn-sum-progress" },
           h("p", { class: "learn-sum-percent" }, h("strong", { text: p.percent + " %" }), " du jeu maîtrisé"),
           ui.progressBar(p),
-          h("p", { class: "muted", text: plural(p.mastered, "maîtrisée") + " · " + p.learning + " en cours · " + plural(p.fresh, "nouvelle") })),
+          ui.tags([plural(p.mastered, "maîtrisée"), p.learning + " en cours", plural(p.fresh, "nouvelle")])),
         h("div", { class: "learn-actions" },
           h("a", { class: "btn btn--lg", href: back }, "Terminer"),
           cont)), cont);

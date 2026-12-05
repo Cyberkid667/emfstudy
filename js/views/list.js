@@ -6,7 +6,7 @@ EMF.views.list = function (root, params) {
   const setHref = "#/jeu/" + encodeURIComponent(id);
 
   if (!cards.length) {
-    document.title = "Liste · EMFstudy";
+    document.title = "Liste - EMFstudy";
     root.append(h("div", { class: "page page--narrow" },
       h("a", { class: "back-link", href: set ? setHref : "#/" }, ui.icon("back"), set ? "Retour au jeu" : "Retour à la bibliothèque"),
       ui.emptyState({
@@ -17,7 +17,7 @@ EMF.views.list = function (root, params) {
     return () => {};
   }
 
-  document.title = "Liste · " + set.title + " · EMFstudy";
+  document.title = "Liste - " + set.title + " - EMFstudy";
   const lang = EMF.speak.langOf(set);
   const key = s => ex.norm(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const hay = cards.map(c => key([c.term, c.def, ...(c.info && c.info.examples || []), c.info && c.info.forms].filter(Boolean).join(" ")));
@@ -56,7 +56,7 @@ EMF.views.list = function (root, params) {
     if (lang) tc.lang = lang;
     return h("tr", null, tc,
       cell("def", c.def || ""),
-      h("td", { class: "list-info muted" }, i.forms && h("span", { text: i.forms }), examples.map(e => h("em", { class: "list-ex", text: "« " + e + " »" }))),
+      h("td", { class: "list-info muted" }, i.forms && h("span", { text: ui.commas(i.forms) }), examples.map(e => h("em", { class: "list-ex", text: "« " + e + " »" }))),
       h("td", { class: "list-say" }, sp));
   }
   function paint() {

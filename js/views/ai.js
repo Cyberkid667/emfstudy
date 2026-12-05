@@ -1,7 +1,7 @@
 /* "Mon IA" page: provider, API key, model and privacy notice. The key only goes through EMF.ai (never kept or shown here). */
 EMF.views.ai = function (root) {
   const { ui } = EMF, h = ui.h, ai = EMF.ai;
-  document.title = "Mon IA · EMFstudy";
+  document.title = "Mon IA - EMFstudy";
   const page = h("div", { class: "page page--narrow" },
     h("a", { class: "back-link", href: "#/" }, ui.icon("back"), "Bibliothèque"),
     h("header", { class: "page-head" }, h("div", { class: "page-head-text" },
@@ -132,7 +132,7 @@ EMF.views.ai = function (root) {
           h("span", { class: "ai-provider-name", text: p.name }),
           h("span", { class: "badge" + (p.free ? " badge--success" : ""), text: p.free ? "gratuit possible" : "payant" })))),
       h("div", { class: "ai-help" }, help, keyLink),
-      h("p", { class: "hint ai-age", text: "Les fournisseurs demandent d'avoir 18 ans pour créer une clé : si tu es mineur·e, demande à un adulte de la créer." })),
+      h("p", { class: "hint ai-age", text: "Les fournisseurs demandent d'avoir 18 ans pour créer une clé : si tu as moins de 18 ans, demande à un adulte de la créer." })),
     h("section", { class: "panel" },
       h("h2", { class: "section-title", text: "Ta clé" }),
       status,

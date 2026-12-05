@@ -77,7 +77,7 @@ EMF.views.home = function (root, params) {
     if (folderId && !folder) return; // deleted just now: the redirect to the library is on its way
     const sets = store.sets(folderId);
     const folders = folderId ? [] : store.folders();
-    document.title = (folder ? folder.name : "Ma bibliothèque") + " · EMFstudy";
+    document.title = (folder ? folder.name : "Ma bibliothèque") + " - EMFstudy";
 
     const page = h("div", { class: "page" });
     if (folder) page.append(h("a", { class: "back-link", href: "#/" }, ui.icon("back"), "Bibliothèque"));
@@ -93,16 +93,16 @@ EMF.views.home = function (root, params) {
           { label: "Supprimer le dossier", icon: "trash", danger: true, onclick: () => removeFolder(folder) },
         ]);
         actions.append(menuBtn);
-        sub = plural(sets.length, "jeu de cartes", "jeux de cartes");
+        sub = h("p", { class: "page-sub", text: plural(sets.length, "jeu de cartes", "jeux de cartes") });
       } else {
         actions.append(newFolderBtn());
-        sub = plural(store.sets().length, "jeu", "jeux") + " · " + plural(folders.length, "dossier", "dossiers");
+        sub = ui.tags([plural(store.sets().length, "jeu", "jeux"), plural(folders.length, "dossier", "dossiers")], "page-sub");
       }
     }
     page.append(h("header", { class: "page-head" },
       h("div", { class: "page-head-text" },
         h("h1", { class: "page-title", text: folder ? folder.name : "Ma bibliothèque" }),
-        sub && h("p", { class: "page-sub", text: sub })),
+        sub),
       actions));
 
     if (empty) {

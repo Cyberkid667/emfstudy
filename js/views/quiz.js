@@ -6,7 +6,7 @@ EMF.views.quiz = function (root, params) {
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   if (!quiz) {
-    document.title = "Le bon mot · EMFstudy";
+    document.title = "Le bon mot - EMFstudy";
     root.append(h("div", { class: "page page--narrow" },
       h("a", { class: "back-link", href: set ? setHref : "#/" }, ui.icon("back"), set ? "Retour au jeu" : "Retour à la bibliothèque"),
       ui.emptyState({
@@ -17,7 +17,7 @@ EMF.views.quiz = function (root, params) {
     return () => {};
   }
 
-  document.title = "Le bon mot · " + set.title + " · EMFstudy";
+  document.title = "Le bon mot - " + set.title + " - EMFstudy";
   const lang = m.lang || null;
   let order = [], pos = 0, ok = 0, answered = false, opts = [];
 

@@ -6,7 +6,7 @@ EMF.views.verbs = function (root, params) {
   const m = set ? EMF.views.exam.logic.material(set) : null, verbs = m && m.D;
 
   if (!verbs) {
-    document.title = "Conjugaison · EMFstudy";
+    document.title = "Conjugaison - EMFstudy";
     root.append(h("div", { class: "page page--narrow" },
       h("a", { class: "back-link", href: set ? setHref : "#/" }, ui.icon("back"), set ? "Retour au jeu" : "Retour à la bibliothèque"),
       ui.emptyState({
@@ -17,7 +17,7 @@ EMF.views.verbs = function (root, params) {
     return () => {};
   }
 
-  document.title = "Conjugaison · " + set.title + " · EMFstudy";
+  document.title = "Conjugaison - " + set.title + " - EMFstudy";
   const lang = m.lang || null;
   const str = v => (typeof v === "string" ? v.trim() : "");
   let items = [];
@@ -34,12 +34,12 @@ EMF.views.verbs = function (root, params) {
     list.replaceChildren(...order.map((v, i) => {
       const p = h("p", { class: "cloze", lang });
       items.push(...X.makeCloze(p, v.sentence.replace("___", "[" + v.answer + "]"), "vb" + i));
-      return h("div", { class: "exam-row" }, h("span", { class: "exam-hint", text: [str(v.hint), str(v.infinitive)].filter(Boolean).join(" · ") }), p);
+      return h("div", { class: "exam-row" }, h("span", { class: "exam-hint", text: [ui.commas(str(v.hint)), str(v.infinitive)].filter(Boolean).join(", ") }), p);
     }));
   }
   function check() {
     const ok = X.gradeItems(items), all = ok === items.length;
-    result.textContent = all ? items.length + " / " + items.length + " · Parfait !" : ok + " / " + items.length + " juste";
+    result.textContent = all ? items.length + " / " + items.length + ", parfait !" : ok + " / " + items.length + " juste";
     result.className = "result" + (all ? " result--good" : "");
   }
 

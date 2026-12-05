@@ -38,7 +38,7 @@
   }
 
   function notFound(root) {
-    document.title = "Page introuvable · EMFstudy";
+    document.title = "Page introuvable - EMFstudy";
     root.append(h("div", { class: "page page--narrow" }, ui.emptyState({
       icon: "cards",
       title: "Page introuvable",

@@ -46,7 +46,7 @@
 .fc-nav .btn { flex: 1; min-width: 0; padding: 0 12px; }
 @media (max-width: 420px) { .fc-nav .btn { font-size: var(--fs-md); gap: 6px; } }
 .fc-keys { display: none; margin-top: var(--sp-4); font-size: var(--fs-sm); color: var(--text-soft); text-align: center; }
-@media (hover: hover) and (pointer: fine) { .fc-keys { display: block; } }
+@media (hover: hover) and (pointer: fine) { .fc-keys { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-1) var(--sp-4); } }
 
 .fc-touch-hint { margin-top: var(--sp-3); font-size: var(--fs-sm); color: var(--text-soft); text-align: center; }
 @media (hover: hover) and (pointer: fine) { .fc-touch-hint { display: none; } }

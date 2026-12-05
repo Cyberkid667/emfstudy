@@ -7,7 +7,7 @@ EMF.views.translate = function (root, params) {
   const m = set ? logic.material(set) : null;
 
   if (!m || m.cards.length < 2) {
-    document.title = "Traduction · EMFstudy";
+    document.title = "Traduction - EMFstudy";
     root.append(h("div", { class: "page page--narrow" },
       h("a", { class: "back-link", href: set ? setHref : "#/" }, ui.icon("back"), set ? "Retour au jeu" : "Retour à la bibliothèque"),
       ui.emptyState({
@@ -18,7 +18,7 @@ EMF.views.translate = function (root, params) {
     return () => {};
   }
 
-  document.title = "Traduction · " + set.title + " · EMFstudy";
+  document.title = "Traduction - " + set.title + " - EMFstudy";
   const KIND = { nom: "Nom", verbe: "Verbe", adjectif: "Adjectif", expression: "Expression" };
   const arts = (m.B ? m.B.arts : []).map(a => a.toLowerCase());
   const str = v => (typeof v === "string" ? v.trim() : "");
@@ -26,7 +26,7 @@ EMF.views.translate = function (root, params) {
   let deck = [], card = null, answered = false, points = 0, count = 0;
 
   const def = h("p", { class: "tr-def" });
-  const kind = h("p", { class: "muted tr-kind" });
+  const kind = h("p", { class: "tags tr-kind" });
   const inp = h("input", { class: "input tr-in", type: "text", placeholder: "Écris ta réponse…", autocomplete: "off", autocapitalize: "off", autocorrect: "off", spellcheck: "false", lang: m.lang || null, "aria-label": "Ta réponse" });
   const bar = h("div");
   const main = h("button", { type: "button", class: "btn btn--primary", onclick: act }, "Vérifier");
@@ -43,8 +43,8 @@ EMF.views.translate = function (root, params) {
     answered = false;
     const info = card.info || {}, k = KIND[str(info.kind).toLowerCase()];
     def.textContent = card.def;
-    kind.textContent = [k, str(info.article) && "avec l'article"].filter(Boolean).join(" · ");
-    kind.hidden = !kind.textContent;
+    kind.replaceChildren(...[k, str(info.article) && "avec l'article"].filter(Boolean).map(t => h("span", { class: "badge", text: t })));
+    kind.hidden = !kind.children.length;
     inp.value = ""; inp.readOnly = false; inp.className = "input tr-in";
     fb.replaceChildren(); delete fb.dataset.state;
     main.replaceChildren("Vérifier"); skip.hidden = false;

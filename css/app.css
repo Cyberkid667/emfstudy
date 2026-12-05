@@ -208,6 +208,8 @@ img, svg { display: block; }
   background: var(--surface-2); color: var(--text-soft); font-size: var(--fs-xs); font-weight: 700; white-space: nowrap;
 }
 .badge .icon { width: 1.1em; height: 1.1em; }
+.tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tags .badge { white-space: normal; }
 .badge--primary { background: var(--primary-soft); color: var(--link); }
 .badge--accent { background: var(--accent-soft); color: var(--text); }
 .badge--success { background: var(--success-soft); color: var(--success-text); }
