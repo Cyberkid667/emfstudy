@@ -55,7 +55,7 @@ UTILITIES  .muted .sr-only .truncate .kbd .icon (inline svg, 1.25em)
   --danger: #c9321f; --danger-hover: #b02a19; --danger-text: #c42b1c; --danger-soft: #fceae8; --on-danger: #ffffff;
   --success: #1a7f4b; --success-text: #157a45; --success-soft: #e4f3eb; --on-success: #ffffff;
   --warn: #e8780f; --warn-text: #b45309; --warn-soft: #fef4e8;
-  --fresh: #e2e1dc; --learning: #8db3f0; --mastered: #1a73e8; --star: #b18100;
+  --fresh: #e2e1dc; --learning: #ffc83d; --mastered: #1e9e5a; --star: #b18100;
   --art-der: #1f5fbf; --art-die: #a12f8c; --art-das: #975a00;
   --focus: #1a73e8; --backdrop: rgba(20, 21, 24, 0.4);
   --shadow-1: 0 1px 2px rgba(20, 21, 24, 0.04);
@@ -74,7 +74,7 @@ UTILITIES  .muted .sr-only .truncate .kbd .icon (inline svg, 1.25em)
   --danger: #c9372a; --danger-hover: #b02e22; --danger-text: #ff8a7a; --danger-soft: #3d201f; --on-danger: #ffffff;
   --success: #1d7f4c; --success-text: #52d690; --success-soft: #1b3228; --on-success: #ffffff;
   --warn: #f08a24; --warn-text: #ffa24d; --warn-soft: #3b2b1d;
-  --fresh: #34353a; --learning: #4976b9; --mastered: #78abf6; --star: #ffc83d;
+  --fresh: #34353a; --learning: #ffc83d; --mastered: #2bb36a; --star: #ffc83d;
   --art-der: #7fb0ff; --art-die: #e89ad8; --art-das: #e9a84a;
   --focus: #78abf6; --backdrop: rgba(0, 0, 0, 0.6);
   --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.30);
