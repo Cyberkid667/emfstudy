@@ -20,7 +20,7 @@
 .fc-card.is-instant .fc-inner { transition: none; }
 .fc-face {
   position: absolute; inset: 0; display: flex; flex-direction: column; padding: 52px var(--sp-5) var(--sp-5);
-  border: 2px solid var(--line-strong); border-radius: var(--r-lg); background: var(--surface); box-shadow: 0 5px 0 var(--press);
+  border: 1px solid var(--line-strong); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-2);
   backface-visibility: hidden; -webkit-backface-visibility: hidden;
 }
 .fc-face--back { background: var(--accent-soft); transform: rotateY(180deg); }

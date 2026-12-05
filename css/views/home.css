@@ -2,13 +2,13 @@
 .home-folder { flex-direction: row; align-items: center; gap: var(--sp-3); }
 .home-folder-icon {
   display: grid; place-items: center; flex: none; width: 44px; height: 44px;
-  border: 2px solid var(--line-strong); border-radius: var(--r); background: var(--accent); color: #282828; box-shadow: 0 2px 0 var(--press);
+  border: 0; border-radius: var(--r); background: var(--accent); color: var(--ink); box-shadow: var(--shadow-1);
 }
 .home-folder-text { display: flex; flex-direction: column; min-width: 0; }
 
-.home-card { position: relative; display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-4) var(--sp-4) var(--sp-4) var(--sp-5); transition: transform 0.12s var(--ease), box-shadow 0.12s var(--ease), border-color 0.12s; }
-.home-card:focus-within { border-color: var(--line-strong); box-shadow: 0 4px 0 var(--press); transform: translateY(-2px); }
-@media (hover: hover) { .home-card:hover { border-color: var(--line-strong); box-shadow: 0 4px 0 var(--press); transform: translateY(-2px); } }
+.home-card { position: relative; display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-4) var(--sp-4) var(--sp-4) var(--sp-5); transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out), border-color var(--dur-1) var(--ease-out); }
+.home-card:focus-within { border-color: var(--line-hover); box-shadow: var(--shadow-2); transform: translateY(-1px); }
+@media (hover: hover) { .home-card:hover { border-color: var(--line-hover); box-shadow: var(--shadow-2); transform: translateY(-1px); } }
 .home-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-2); margin: calc(-1 * var(--sp-1)) calc(-1 * var(--sp-1)) 0 0; }
 .home-card-title { min-width: 0; padding-top: 2px; font-size: var(--fs-lg); font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
 .home-card-link { color: var(--text); text-decoration: none; }
@@ -19,7 +19,7 @@
 .home-percent { font-size: var(--fs-sm); font-weight: 500; color: var(--text-soft); white-space: nowrap; }
 
 .home-welcome { display: flex; flex-direction: column; align-items: center; padding-top: var(--sp-4); }
-.home-mascot { width: 120px; height: 120px; border-radius: var(--r-lg); box-shadow: 0 4px 0 var(--press); transform: rotate(-4deg); }
+.home-mascot { width: 120px; height: 120px; border-radius: var(--r-lg); box-shadow: var(--shadow-2); transform: rotate(-4deg); }
 .home-welcome .empty { padding-top: var(--sp-5); }
 .home-welcome-actions { justify-content: center; margin-top: var(--sp-3); }
 

@@ -30,7 +30,7 @@
 .charbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
 .charbar-label { color: var(--text-soft); font-size: var(--fs-xs); font-weight: 700; }
 .charkey {
-  width: 44px; min-height: 40px; border: 2px solid var(--line); border-radius: var(--r-sm); background: var(--surface);
+  width: 44px; min-height: 40px; border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--surface);
   color: var(--text); font-size: 1.0625rem; font-weight: 700; cursor: pointer;
 }
 @media (hover: hover) { .charkey:hover { border-color: var(--text-soft); } }

@@ -12,7 +12,7 @@
 .learn-card:focus { outline: none; }
 .learn-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
 .learn-label {
-  padding: 2px 12px; border: 2px solid #282828; border-radius: var(--r-pill); background: var(--accent); color: #282828;
+  padding: 4px 14px; border: 0; border-radius: var(--r-pill); background: var(--accent); color: var(--ink);
   font-size: var(--fs-xs); font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; transform: rotate(-2deg);
 }
 .learn-count { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; color: var(--text-soft); font-size: var(--fs-sm); font-weight: 700; }
@@ -27,16 +27,16 @@
   position: relative; display: flex; align-items: center; gap: var(--sp-3); width: 100%; min-height: 68px; padding: var(--sp-3) var(--sp-4);
   scroll-margin: 90px 0 130px;
   border: 2px solid var(--line-strong); border-radius: var(--r-lg); background: var(--surface); color: var(--text);
-  box-shadow: 0 3px 0 var(--press); font-size: 1.0625rem; line-height: 1.4; text-align: left; cursor: pointer;
+  box-shadow: var(--shadow-1); font-size: 1.0625rem; line-height: 1.4; text-align: left; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: transform 0.08s var(--ease), box-shadow 0.08s var(--ease), background-color 0.15s, border-color 0.15s, opacity 0.2s;
 }
 .learn-choice:not([aria-disabled]):hover { background: var(--primary-soft); border-color: var(--primary); }
 .learn-choice:not([aria-disabled]):hover .learn-key { border-color: var(--primary); color: var(--link); }
-.learn-choice:not([aria-disabled]):active { transform: translateY(2px); box-shadow: 0 1px 0 var(--press); }
+.learn-choice:not([aria-disabled]):active { transform: scale(0.98); box-shadow: var(--shadow-1); }
 .learn-choice[aria-disabled] { cursor: default; }
 .learn-key {
-  display: grid; flex: none; place-items: center; width: 32px; height: 32px; border: 2px solid var(--line); border-radius: 10px;
+  display: grid; flex: none; place-items: center; width: 32px; height: 32px; border: 1px solid var(--line-strong); border-radius: 10px;
   color: var(--text-soft); font-size: var(--fs-sm); font-weight: 800;
 }
 .learn-choice-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
@@ -48,10 +48,10 @@
 .learn-tag .icon { width: 1.2em; height: 1.2em; stroke-width: 3; }
 
 .learn-choice[data-state="right"], .learn-choice[data-state="answer"] { border-color: var(--success); background: var(--success-soft); }
-.learn-choice[data-state="right"] .learn-key, .learn-choice[data-state="answer"] .learn-key { border-color: var(--success); background: var(--success); color: #ffffff; }
+.learn-choice[data-state="right"] .learn-key, .learn-choice[data-state="answer"] .learn-key { border-color: var(--success); background: var(--success); color: var(--on-success); }
 .learn-choice[data-state="right"] .learn-tag, .learn-choice[data-state="answer"] .learn-tag { color: var(--success-text); }
 .learn-choice[data-state="wrong"] { border-color: var(--danger); background: var(--danger-soft); }
-.learn-choice[data-state="wrong"] .learn-key { border-color: var(--danger); background: var(--danger); color: #ffffff; }
+.learn-choice[data-state="wrong"] .learn-key { border-color: var(--danger); background: var(--danger); color: var(--on-danger); }
 .learn-choice[data-state="wrong"] .learn-tag { color: var(--danger-text); }
 .learn-choice[data-state="dim"] { opacity: 0.5; box-shadow: none; }
 
@@ -62,15 +62,15 @@
 .learn-feedback {
   position: sticky; bottom: calc(var(--sp-3) + env(safe-area-inset-bottom, 0px)); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-4);
   margin-top: var(--sp-4); padding: var(--sp-3) var(--sp-4); border: 2px solid var(--line-strong); border-radius: var(--r-lg);
-  box-shadow: 0 4px 0 var(--press), var(--shadow);
+  box-shadow: var(--shadow);
 }
 .learn-feedback[data-kind="right"] { background: var(--success-soft); }
 .learn-feedback[data-kind="wrong"] { background: var(--danger-soft); }
 /* The soft tints are translucent in dark mode: keep the sticky bar opaque. */
 :root[data-theme="dark"] .learn-feedback { background-color: var(--surface); background-image: linear-gradient(var(--success-soft), var(--success-soft)); }
 :root[data-theme="dark"] .learn-feedback[data-kind="wrong"] { background-image: linear-gradient(var(--danger-soft), var(--danger-soft)); }
-.learn-feedback-icon { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border: 2px solid #282828; border-radius: 50%; background: var(--success); color: #ffffff; }
-.learn-feedback[data-kind="wrong"] .learn-feedback-icon { background: var(--danger); }
+.learn-feedback-icon { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--success); color: var(--on-success); }
+.learn-feedback[data-kind="wrong"] .learn-feedback-icon { background: var(--danger); color: var(--on-danger); }
 .learn-feedback-icon .icon { width: 24px; height: 24px; stroke-width: 3; }
 .learn-feedback-text { display: flex; flex: 1 1 200px; flex-direction: column; min-width: 0; }
 .learn-feedback-text strong { color: var(--success-text); font-size: var(--fs-lg); font-weight: 800; line-height: 1.25; }
@@ -92,7 +92,7 @@
 .learn-sum-col:first-child .learn-sum-title .icon { color: var(--success-text); }
 .learn-sum-col:last-child .learn-sum-title .icon { color: var(--text-soft); }
 .learn-sum-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.learn-sum-list li { max-width: 100%; padding: 3px 12px; border: 1.5px solid var(--line); border-radius: var(--r-pill); background: var(--surface); font-size: var(--fs-sm); overflow-wrap: anywhere; }
+.learn-sum-list li { max-width: 100%; padding: 3px 12px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--surface); font-size: var(--fs-sm); overflow-wrap: anywhere; }
 .learn-sum-progress { display: flex; flex-direction: column; gap: var(--sp-2); margin-top: var(--sp-4); }
 .learn-sum-percent strong { font-size: var(--fs-xl); font-weight: 800; }
 
@@ -102,9 +102,9 @@
 }
 .learn-done .learn-actions { justify-content: center; }
 .learn-mascot-wrap { position: relative; margin-bottom: var(--sp-3); }
-.learn-mascot { width: 132px; height: 132px; filter: drop-shadow(0 5px 0 var(--press)); }
+.learn-mascot { width: 132px; height: 132px; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.15)); }
 .learn-spark { position: absolute; color: var(--star); }
-.learn-spark .icon { stroke: #282828; stroke-width: 1.6; }
+.learn-spark .icon { stroke: none; }
 .learn-spark--1 { top: -14px; left: -30px; width: 30px; height: 30px; transform: rotate(-18deg); }
 .learn-spark--2 { top: 18px; right: -40px; width: 24px; height: 24px; transform: rotate(14deg); }
 .learn-spark--3 { bottom: 6px; left: -42px; width: 20px; height: 20px; transform: rotate(8deg); }

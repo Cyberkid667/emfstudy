@@ -10,7 +10,7 @@
   padding: var(--sp-3) var(--sp-4); scroll-margin-top: 90px;
   background: var(--surface); border: 2px solid var(--line); border-radius: var(--r-lg); transition: border-color 0.15s;
 }
-.edit-row:focus-within { border-color: var(--line-strong); }
+.edit-row:focus-within { border-color: var(--primary); }
 .edit-num {
   display: grid; place-items: center; width: 2rem; height: 2rem; margin-top: 30px;
   border-radius: 50%; background: var(--accent-soft); font-size: var(--fs-sm); font-weight: 700;

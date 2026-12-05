@@ -9,19 +9,19 @@
 .art-btn {
   --art: var(--text); --art-fill: var(--success);
   position: relative; flex: 1 1 120px; max-width: 220px; min-height: 72px; padding: 0 var(--sp-4);
-  border: 2px solid var(--line-strong); border-radius: var(--r); background: var(--surface); color: var(--art);
-  box-shadow: 0 3px 0 var(--press); font-size: var(--fs-xl); font-weight: 800; cursor: pointer;
+  border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--surface); color: var(--art);
+  box-shadow: var(--shadow-1); font-size: var(--fs-xl); font-weight: 800; cursor: pointer;
   transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
-.art-btn[data-art="der"] { --art: var(--link); --art-fill: var(--primary); }
-.art-btn[data-art="die"] { --art: var(--danger-text); --art-fill: var(--danger); }
-.art-btn[data-art="das"] { --art: var(--success-text); --art-fill: var(--success); }
+.art-btn[data-art="der"] { --art: var(--art-der); --art-fill: var(--primary); }
+.art-btn[data-art="die"] { --art: var(--art-die); --art-fill: var(--danger); }
+.art-btn[data-art="das"] { --art: var(--art-das); --art-fill: var(--success); }
 @media (hover: hover) { .art-btn:not([aria-disabled]):hover { border-color: var(--art); } }
 .art-btn { -webkit-tap-highlight-color: transparent; }
-.art-btn:not([aria-disabled]):active { transform: translateY(2px); box-shadow: 0 1px 0 var(--press); }
+.art-btn:not([aria-disabled]):active { transform: scale(0.98); box-shadow: none; }
 .art-btn[aria-disabled] { cursor: default; }
 .art-btn .kbd { position: absolute; top: 6px; left: 8px; color: var(--text); }
-.art-btn[data-state="right"] { border-color: var(--art-fill); background: var(--art-fill); color: #fff; }
+.art-btn[data-state="right"] { border-color: var(--art-fill); background: var(--art-fill); color: var(--on-primary); }
 .art-btn[data-state="wrong"] { border-color: var(--danger); background: var(--danger-soft); color: var(--danger-text); }
 @media (pointer: coarse) { .art-btn .kbd { display: none; } }
 @media (prefers-reduced-motion: no-preference) {

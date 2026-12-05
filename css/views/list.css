@@ -14,9 +14,9 @@
 .list-info > span { display: block; }
 .list-ex { display: block; }
 .list-none { text-align: center; }
-.art--der { color: var(--link); }
-.art--die { color: var(--danger-text); }
-.art--das { color: var(--success-text); }
+.art--der { color: var(--art-der); }
+.art--die { color: var(--art-die); }
+.art--das { color: var(--art-das); }
 .list-hint { font-size: var(--fs-sm); }
 
 /* Hidden column: blurred until the cell is touched */

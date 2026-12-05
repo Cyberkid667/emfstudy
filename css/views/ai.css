@@ -21,7 +21,7 @@
 .ai-key-input { flex: 1; min-width: 0; font-family: ui-monospace, Consolas, monospace; }
 .ai-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-4); }
 .ai-clear { color: var(--danger-text); }
-@media (hover: hover) { .ai-clear:hover { background: var(--danger-soft); } }
+@media (hover: hover) { .ai-clear:hover { background: var(--danger-soft); color: var(--danger-text); } }
 .ai-msg { margin-top: var(--sp-3); }
 .ai-msg:empty { display: none; }
 .ai-msg--ok { color: var(--success-text); font-weight: 500; }
